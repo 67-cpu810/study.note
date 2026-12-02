@@ -193,7 +193,7 @@ async function tryUnlock(password) {
   document.getElementById('app').style.display = 'block';
   document.getElementById('loading').style.display = 'none';
   render(catalog);
-  try { sessionStorage.setItem('kakomon_pw', password); } catch (e) {}
+  // パスワードは保存しない（共有PCでの利用を想定し、開くたびに入力必須）
 }
 document.getElementById('gateForm').addEventListener('submit', async (ev) => {
   ev.preventDefault();
@@ -207,22 +207,7 @@ document.getElementById('gateForm').addEventListener('submit', async (ev) => {
     btn.disabled = false; btn.textContent = '開く';
   }
 });
-(async () => {
-  let saved = null;
-  try { saved = sessionStorage.getItem('kakomon_pw'); } catch (e) {}
-  if (saved) {
-    // セッション内に保存済みのパスワードがあれば、再入力を求めず自動で開く
-    const btn = document.getElementById('unlockBtn');
-    const inp = document.getElementById('pw');
-    btn.disabled = true; btn.textContent = '認証中…'; inp.disabled = true;
-    try {
-      await tryUnlock(saved);
-    } catch (e) {
-      try { sessionStorage.removeItem('kakomon_pw'); } catch (e2) {}
-      btn.disabled = false; btn.textContent = '開く'; inp.disabled = false;
-    }
-  }
-})();
+// 自動解錠はしない。ページを開くたびに必ずパスワード入力を求める。
 </script>
 </body>
 </html>
