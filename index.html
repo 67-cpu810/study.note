@@ -359,7 +359,7 @@
           <li>収録している問題・解答は、大学公式サイトおよび教学社「赤本オンライン」で公開されていたPDFをもとに収集しました。現行ページから削除されていた年度分は、Wayback Machineの保存版から回収しています（該当箇所に明記）。</li>
           <li>問題・解答のPDFは、ボタンから新しいタブで開いて、そのまま印刷できます。</li>
           <li>解答は原則として公式に公開された正解・解答例です。専修大学の英語の問題は、大学公表時点で長文本文が掲載されていない著作権マスク版です。</li>
-          <li>各科目の「解説」は現在準備中です。公式解答をもとに作成し、順次追加します。</li>
+          <li>各科目の「解説」は、公式解答をもとに作成し、順次追加しています。</li>
           <li>本ライブラリはパスワードで保護されています。パスワードは保存されないため、開くたびに入力が必要です。</li>
           <li>本ライブラリは個人の学習用に収集したものです。リンクの共有範囲にはご注意ください。</li>
         </ul>
@@ -534,7 +534,10 @@ function render(catalog) {
             html += '<div class="subject-name">' + esc(s.subject) + badges + '</div>';
             html += '<div class="pdf-buttons">' + (s.q ? pdfButton('問題', s.q) : pdfDisabled('問題')) + (s.a ? pdfButton('解答', s.a) : pdfDisabled('解答')) + '</div>';
             if (s.note) html += '<div class="subject-meta">' + (s.status === 'missing' ? '<span class="warn">' + esc(s.note) + '</span>' : esc(s.note)) + '</div>';
-            if (s.status !== 'missing') html += '<div class="kaisetsu"><b>解説</b><span class="prep">準備中</span></div>';
+            if (s.status !== 'missing') {
+              if (s.ex) html += '<div class="pdf-buttons"><button type="button" class="pdf-btn wide" data-path="' + s.ex + '">解説 ' + EXT + '</button></div>';
+              else html += '<div class="kaisetsu"><b>解説</b><span class="prep">準備中</span></div>';
+            }
             html += '</div>';
           });
           (g.extras || []).forEach(function(ex){
