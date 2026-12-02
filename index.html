@@ -1,91 +1,333 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ja">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>過去問ライブラリ | オンライン過去問・解答一覧</title>
-<style>
-  * { box-sizing: border-box; }
-  body { margin: 0; font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", Meiryo, "Yu Gothic", sans-serif; color: #333; background: #fff; font-size: 15px; line-height: 1.6; }
-  a { color: #005bac; }
-  .topline { height: 4px; background: #e60012; }
-  header.site { max-width: 1024px; margin: 0 auto; padding: 14px 16px 10px; display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
-  header.site .logo { font-size: 26px; font-weight: bold; color: #e60012; letter-spacing: .04em; }
-  header.site .logo small { font-size: 12px; color: #666; font-weight: normal; }
-  header.site .sub { font-size: 12px; color: #888; }
-  nav.gnav { background: #e60012; }
-  nav.gnav ul { max-width: 1024px; margin: 0 auto; padding: 0 16px; list-style: none; display: flex; gap: 2px; flex-wrap: wrap; }
-  nav.gnav li { color: #fff; font-size: 13px; padding: 8px 14px; font-weight: bold; }
-  main { max-width: 1024px; margin: 0 auto; padding: 18px 16px 60px; }
-  h1.page { font-size: 22px; border-left: 6px solid #e60012; padding: 2px 0 2px 12px; margin: 6px 0 6px; }
-  p.lead { font-size: 13px; color: #555; margin: 4px 0 22px; }
-  h2.univ { background: linear-gradient(#f04b57, #e60012); color: #fff; font-size: 18px; padding: 8px 14px; border-radius: 3px; margin: 30px 0 0; }
-  h3.group { font-size: 16px; color: #c00010; border-bottom: 2px solid #e60012; padding-bottom: 4px; margin: 20px 0 6px; }
-  p.gnote { font-size: 12px; color: #666; margin: 2px 0 8px; }
-  table.sets { width: 100%; border-collapse: collapse; margin: 6px 0 10px; font-size: 14px; }
-  table.sets th, table.sets td { border: 1px solid #d9d9d9; padding: 7px 9px; vertical-align: middle; }
-  table.sets th { background: #fdeef0; color: #a00; font-weight: bold; text-align: left; white-space: nowrap; }
-  table.sets td.yr { white-space: nowrap; font-weight: bold; width: 74px; }
-  table.sets td.subj { white-space: nowrap; width: 90px; }
-  table.sets td.act { white-space: nowrap; width: 86px; text-align: center; }
-  table.sets td.kaisetsu { white-space: nowrap; width: 96px; text-align: center; color: #999; font-size: 13px; }
-  table.sets td.note { font-size: 12px; color: #666; }
-  .btn { display: inline-block; min-width: 58px; text-align: center; padding: 5px 10px; border-radius: 3px; font-size: 13px; font-weight: bold; cursor: pointer; text-decoration: none; border: 1px solid #e60012; }
-  .btn.q { background: #fff; color: #e60012; }
-  .btn.a { background: #e60012; color: #fff; }
-  .btn:hover { opacity: .82; }
-  .btn:disabled { opacity: .5; cursor: wait; }
-  .badge { display: inline-block; font-size: 11px; font-weight: bold; padding: 1px 7px; border-radius: 8px; margin-right: 6px; vertical-align: middle; }
-  .badge.qonly { background: #f60; color: #fff; }
-  .badge.miss { background: #999; color: #fff; }
-  .placeholder { border: 1px dashed #bbb; background: #fafafa; color: #555; font-size: 13px; padding: 12px 14px; margin: 8px 0 4px; }
-  .extras { font-size: 13px; margin: 4px 0 10px; }
-  footer.site { border-top: 1px solid #ddd; color: #999; font-size: 12px; text-align: center; padding: 18px 0 30px; }
-  /* password gate */
-  #gate { position: fixed; inset: 0; background: #f5f5f5; z-index: 50; display: flex; align-items: flex-start; justify-content: center; padding-top: 12vh; }
-  #gate .card { background: #fff; width: min(420px, 92vw); border-top: 5px solid #e60012; box-shadow: 0 2px 14px rgba(0,0,0,.15); padding: 28px 30px 32px; }
-  #gate h1 { font-size: 20px; color: #e60012; margin: 0 0 6px; }
-  #gate p { font-size: 13px; color: #666; margin: 0 0 18px; }
-  #gate input { width: 100%; font-size: 16px; padding: 10px 12px; border: 1px solid #ccc; border-radius: 3px; }
-  #gate button { width: 100%; margin-top: 14px; background: #e60012; color: #fff; border: 0; font-size: 15px; font-weight: bold; padding: 11px; border-radius: 3px; cursor: pointer; }
-  #gate button:disabled { opacity: .55; cursor: wait; }
-  #gate .err { color: #c00010; font-size: 13px; min-height: 20px; margin-top: 10px; }
-  #app { display: none; }
-  #loading { display: none; text-align: center; color: #888; padding: 40px 0; font-size: 14px; }
-  @media (max-width: 640px) {
-    table.sets td.note { font-size: 11px; }
-    .btn { min-width: 50px; padding: 5px 6px; }
-  }
-</style>
-</head>
-<body>
-<div id="gate">
-  <div class="card">
-    <h1>過去問ライブラリ</h1>
-    <p>このサイトはパスワードで保護されています。パスワードは<strong>開くときに1回だけ</strong>入力します。入力後は同じセッションの間ずっと開いたままになり、PDFを開くたびの再入力は不要です。</p>
-    <form id="gateForm">
-      <input type="password" id="pw" autocomplete="current-password" placeholder="パスワード">
-      <button type="submit" id="unlockBtn">開く</button>
-      <div class="err" id="gateErr"></div>
-    </form>
-  </div>
-</div>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light" />
+    <link rel="icon" href="data:," />
+    <title>過去問ライブラリ｜大学別 過去問・解答</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet" />
+    <style>
+      :root{
+        --red:#e60012; --red-dark:#c4000f; --ink:#1f1f1f; --body:#333;
+        --gray:#767676; --line:#dcdcdc; --line-soft:#e7e7e7;
+        --panel:#f2f2e6; --field:#f4f4f4; --orange:#ee7800;
+        --radius:8px;
+      }
+      *{box-sizing:border-box;}
+      html{scroll-behavior:smooth;}
+      body{margin:0;background:#fff;color:var(--body);
+        font-family:"Noto Sans JP","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;
+        font-size:15px;line-height:1.75;-webkit-font-smoothing:antialiased;}
+      a{color:inherit;}
+      button{font-family:inherit;cursor:pointer;}
+      :focus-visible{outline:2px solid var(--red);outline-offset:2px;}
 
-<div id="app">
-  <div class="topline"></div>
-  <header class="site">
-    <div class="logo">過去問ライブラリ <small>個人学習用</small></div>
-    <div class="sub">オンライン過去問・解答一覧</div>
-  </header>
-  <nav class="gnav"><ul><li>大学別 過去問・解答</li></ul></nav>
-  <main>
-    <h1 class="page">オンライン過去問・解答一覧</h1>
-    <p class="lead">収集した大学入試の過去問題と解答の一覧です。パスワードはこのページを開くときに1回だけ入力するもので、入力後は各セットの「問題」「解答」ボタンを押すだけで、そのままPDFが開きます（PDFビューアから印刷できます）。</p>
-    <div id="loading">読み込み中…</div>
-    <div id="catalog"></div>
-  </main>
-  <footer class="site">過去問ライブラリ（個人学習用コレクション）</footer>
-</div>
+      /* ---------- password gate ---------- */
+      #gate{position:fixed;inset:0;background:#f7f5ee;z-index:200;display:flex;align-items:flex-start;justify-content:center;padding:12vh 16px 24px;overflow:auto;}
+      #gate .card{background:#fff;width:min(430px,94vw);border-top:5px solid var(--red);border-radius:0 0 10px 10px;box-shadow:0 4px 24px rgba(0,0,0,.14);padding:30px 32px 34px;}
+      #gate .wm-top{display:block;font-size:11px;font-weight:700;color:var(--ink);letter-spacing:.14em;}
+      #gate .wm-main{display:block;font-size:27px;font-weight:900;color:var(--red);letter-spacing:.02em;line-height:1.2;}
+      #gate .wm-main u{text-decoration:none;border-bottom:4px solid var(--red);padding-bottom:1px;}
+      #gate h1{font-size:19px;font-weight:900;color:var(--ink);margin:18px 0 8px;}
+      #gate p{font-size:13.5px;color:var(--body);margin:0 0 18px;line-height:1.85;}
+      #gate input{width:100%;height:48px;border:1px solid var(--line);border-radius:6px;background:var(--field);padding:0 14px;font-size:16px;color:var(--ink);}
+      #gate button{width:100%;margin-top:14px;height:50px;background:var(--red);color:#fff;border:0;border-radius:6px;font-size:15.5px;font-weight:700;}
+      #gate button:hover{background:var(--red-dark);}
+      #gate button:disabled{opacity:.55;cursor:wait;}
+      #gate .err{color:var(--red-dark);font-size:13px;font-weight:700;min-height:20px;margin-top:10px;}
+      #app{display:none;}
+      #loading{display:none;}
+
+      /* ---------- header (akahon style) ---------- */
+      .site-header{border-top:5px solid var(--red);border-bottom:1px solid var(--line-soft);background:#fff;position:sticky;top:0;z-index:50;}
+      .header-inner{max-width:1180px;margin:0 auto;padding:14px 20px 12px;display:flex;align-items:flex-start;gap:28px;}
+      .wordmark{flex:0 0 auto;text-decoration:none;line-height:1.15;padding-top:2px;}
+      .wordmark .wm-top{display:block;font-size:11px;font-weight:700;color:var(--ink);letter-spacing:.14em;}
+      .wordmark .wm-main{display:block;font-size:30px;font-weight:900;color:var(--red);letter-spacing:.02em;white-space:nowrap;}
+      .wordmark .wm-main u{text-decoration:none;border-bottom:4px solid var(--red);padding-bottom:1px;}
+      .header-search{flex:0 1 400px;display:flex;padding-top:8px;}
+      .header-search input{flex:1;min-width:0;height:46px;border:0;background:var(--field);border-radius:6px 0 0 6px;padding:0 14px;font-size:14px;color:var(--ink);}
+      .header-search input::placeholder{color:#9a9a9a;}
+      .header-search button{flex:0 0 auto;height:46px;border:0;background:var(--red);color:#fff;font-weight:700;font-size:15px;padding:0 22px;border-radius:0 6px 6px 0;display:flex;align-items:center;gap:7px;}
+      .header-search button:hover{background:var(--red-dark);}
+      .header-nav{margin-left:auto;text-align:right;padding-top:2px;}
+      .header-nav .sub-links{display:flex;gap:20px;justify-content:flex-end;font-size:12.5px;color:var(--gray);font-weight:500;}
+      .header-nav .sub-links a{text-decoration:none;}
+      .header-nav .sub-links a:hover{color:var(--red);}
+      .header-nav .main-links{margin-top:9px;display:flex;gap:0;justify-content:flex-end;font-size:15.5px;font-weight:700;color:var(--ink);white-space:nowrap;}
+      .header-nav .main-links a{text-decoration:none;padding:0 13px;border-right:1px solid #c9c9c9;line-height:1.3;}
+      .header-nav .main-links a:last-child{border-right:0;padding-right:0;}
+      .header-nav .main-links a:hover{color:var(--red);}
+
+      main{max-width:1080px;margin:0 auto;padding:0 20px 10px;}
+
+      /* ---------- title block ---------- */
+      .page-title{text-align:center;font-size:38px;font-weight:900;color:var(--ink);letter-spacing:.04em;margin:52px 0 14px;}
+      .page-lead{text-align:center;font-size:15px;max-width:760px;margin:0 auto;line-height:2;}
+      .page-lead .red-link{color:var(--red);text-decoration:underline;text-underline-offset:3px;font-weight:700;}
+
+      /* ---------- filter panel ---------- */
+      .filter-panel{background:var(--panel);border-radius:10px;padding:30px 44px 34px;margin:38px auto 0;}
+      .filter-head{display:flex;gap:40px;align-items:flex-start;}
+      .h-bar{font-size:23px;font-weight:900;color:var(--ink);border-left:6px solid var(--red);padding-left:14px;line-height:1.35;margin:0;white-space:nowrap;}
+      .filter-rows{flex:1;display:flex;flex-direction:column;gap:16px;min-width:0;}
+      .filter-row{display:flex;align-items:center;gap:18px;}
+      .filter-row label,.filter-row .flabel{flex:0 0 74px;font-weight:700;color:var(--ink);font-size:14.5px;}
+      .filter-row input[type="text"]{flex:1;min-width:0;height:48px;border:0;border-radius:6px;background:#fff;padding:0 16px;font-size:15px;color:var(--ink);}
+      .filter-row input::placeholder{color:#a5a5a5;}
+      .pills{display:flex;gap:10px;flex-wrap:wrap;}
+      .pill{border:0;background:#fff;color:var(--ink);border-radius:999px;min-height:40px;padding:6px 22px;font-size:14.5px;font-weight:500;}
+      .pill[aria-pressed="true"]{background:var(--red);color:#fff;font-weight:700;}
+      .filter-actions{display:flex;gap:16px;justify-content:center;margin-top:28px;padding-top:26px;border-top:1px solid #d9d9c8;}
+      .btn-reset{width:200px;min-height:54px;background:#fff;border:1px solid var(--ink);border-radius:6px;font-size:15.5px;color:var(--ink);}
+      .btn-search{width:200px;min-height:54px;background:var(--red);border:1px solid var(--red);border-radius:6px;font-size:15.5px;font-weight:700;color:#fff;}
+      .btn-search:hover{background:var(--red-dark);}
+      .filter-count{text-align:center;color:var(--gray);font-size:13px;margin:14px 0 0;min-height:1.4em;}
+
+      /* ---------- university index rows ---------- */
+      .section-head{margin:56px 0 20px;}
+      .uni-index{display:flex;flex-direction:column;gap:10px;}
+      .uni-row{display:flex;align-items:center;gap:18px;background:#fff;border:1px solid var(--line);border-radius:6px;padding:15px 20px;text-decoration:none;transition:border-color .15s;}
+      .uni-row:hover{border-color:var(--red);}
+      .uni-row .u-name{font-weight:700;font-size:16.5px;color:var(--ink);flex:0 0 auto;}
+      .uni-row .u-desc{color:var(--gray);font-size:13.5px;flex:1;min-width:0;}
+      .uni-row .u-badge{flex:0 0 auto;font-size:11.5px;font-weight:700;color:var(--red);border:1px solid var(--red);border-radius:3px;padding:1px 8px;}
+      .uni-row .u-badge.gray{color:var(--gray);border-color:#bbb;}
+      .chev-circle{flex:0 0 auto;width:26px;height:26px;border:1.5px solid #c4c4c4;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--red);font-size:15px;font-weight:700;line-height:1;transition:background .15s,color .15s,border-color .15s;}
+      .uni-row:hover .chev-circle{background:var(--red);border-color:var(--red);color:#fff;}
+
+      /* ---------- university sections ---------- */
+      .uni-section{margin-top:74px;scroll-margin-top:110px;}
+      .uni-name{font-size:35px;font-weight:900;color:var(--ink);margin:0;letter-spacing:.03em;}
+      .uni-tags{display:flex;gap:8px;margin:12px 0 26px;}
+      .tag{font-size:12px;font-weight:700;border-radius:3px;padding:2px 10px;line-height:1.6;}
+      .tag-orange{color:var(--orange);border:1.5px solid var(--orange);}
+      .tag-dark{color:var(--ink);border:1.5px solid var(--ink);}
+      .tag-faculty{color:var(--body);border:1.5px solid #b5b5b5;font-weight:500;}
+      .notes{list-style:none;margin:0 0 26px;padding:0;font-size:14.5px;}
+      .notes li{padding-left:1.1em;text-indent:-1.1em;margin:3px 0;}
+      .notes li::before{content:"・";}
+      .notes .hl{color:var(--red);font-weight:700;}
+      .year-jumps{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 8px;}
+      .year-jump{flex:1 1 180px;display:flex;align-items:center;justify-content:space-between;background:#fff;border:1px solid var(--line);border-radius:6px;padding:13px 18px;font-weight:700;color:var(--ink);text-decoration:none;font-size:15px;min-height:52px;}
+      .year-jump:hover{border-color:var(--red);}
+      .year-jump .chev-circle{transform:rotate(90deg);}
+
+      .year-block{scroll-margin-top:110px;}
+      .year-head{font-size:22px;font-weight:900;color:var(--ink);margin:38px 0 18px;padding-bottom:9px;border-bottom:2px solid var(--line-soft);position:relative;}
+      .year-head::after{content:"";position:absolute;left:0;bottom:-2px;width:88px;border-bottom:3px solid var(--red);}
+
+      .method-card{border:1px solid var(--line);border-radius:8px;margin:0 0 22px;overflow:hidden;}
+      .method-head{width:100%;display:flex;align-items:center;justify-content:space-between;gap:14px;background:#fff;border:0;padding:19px 24px;font-size:17.5px;font-weight:700;color:var(--ink);text-align:left;min-height:60px;}
+      .method-head .pm{flex:0 0 auto;width:26px;height:26px;border:1.5px solid #c4c4c4;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--red);font-size:16px;font-weight:700;line-height:1;}
+      .method-body{border-top:1px solid var(--line-soft);padding:6px 24px 10px;}
+      .subject-block{padding:17px 0 15px;border-bottom:1px solid var(--line-soft);}
+      .subject-block:last-child{border-bottom:0;}
+      .extras-block{padding:15px 0 12px;border-top:1px dashed var(--line);margin-top:2px;}
+      .extras-block .subject-name{font-size:14px;}
+      .subject-name{font-weight:700;font-size:15.5px;color:var(--ink);display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+      .badge{display:inline-block;font-size:11.5px;font-weight:700;line-height:1.5;border-radius:3px;padding:1px 8px;}
+      .badge-red{color:#fff;background:var(--red);}
+      .badge-redline{color:var(--red);border:1px solid var(--red);}
+      .badge-gray{color:#fff;background:#8a8a8a;}
+      .badge-darkline{color:var(--body);border:1px solid #b5b5b5;font-weight:500;}
+      .pdf-buttons{display:flex;gap:12px;flex-wrap:wrap;margin-top:11px;}
+      .pdf-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:150px;min-height:44px;border:1.5px solid var(--red);border-radius:5px;color:var(--red);font-weight:700;font-size:15px;text-decoration:none;background:#fff;transition:background .15s,color .15s;}
+      .pdf-btn:hover{background:var(--red);color:#fff;}
+      .pdf-btn svg{flex:0 0 auto;}
+      .pdf-btn.disabled{border-color:#cfcfcf;color:#a8a8a8;background:#f6f6f6;pointer-events:none;font-weight:500;}
+      .pdf-btn:disabled{opacity:.55;cursor:wait;}
+      .pdf-btn.wide{width:auto;padding:0 18px;}
+      .subject-meta{margin-top:9px;font-size:12.5px;color:var(--gray);line-height:1.7;}
+      .subject-meta .warn{color:var(--red);font-weight:700;}
+      .kaisetsu{margin-top:7px;font-size:13px;color:var(--gray);}
+      .kaisetsu b{color:var(--ink);font-weight:700;}
+      .kaisetsu .prep{display:inline-block;border:1px solid #b5b5b5;border-radius:3px;padding:0 8px;font-size:11.5px;margin-left:4px;line-height:1.6;}
+
+      .missing-box{border:1px dashed #c9c9c9;border-radius:8px;padding:16px 22px;margin:0 0 22px;background:#fcfcfc;}
+      .missing-box h4{margin:0 0 6px;font-size:14.5px;color:var(--ink);}
+      .missing-box ul{margin:0;padding-left:1.2em;font-size:13.5px;color:var(--body);}
+      .uncollected-box{border:1px solid var(--line);border-radius:8px;padding:22px 24px;font-size:14.5px;}
+      .uncollected-box .big{font-weight:900;color:var(--red);font-size:16px;}
+
+      .empty-result{display:none;text-align:center;color:var(--gray);padding:34px 0 6px;font-size:14.5px;}
+
+      /* ---------- about / footer ---------- */
+      .about{margin-top:80px;}
+      .about .notes{font-size:14px;}
+      .breadcrumb{max-width:1080px;margin:54px auto 0;padding:16px 20px 0;border-top:1px solid var(--line-soft);font-size:12.5px;color:var(--gray);}
+      .site-footer{background:var(--red);color:#fff;margin-top:26px;}
+      .footer-inner{max-width:1180px;margin:0 auto;padding:44px 20px 30px;display:flex;gap:40px;flex-wrap:wrap;}
+      .footer-brand .wm-main{font-size:32px;font-weight:900;color:#fff;}
+      .footer-brand .wm-main u{text-decoration:none;border-bottom:4px solid #fff;padding-bottom:1px;}
+      .footer-brand p{font-size:12.5px;margin:14px 0 0;opacity:.92;max-width:340px;line-height:1.8;}
+      .footer-links{display:flex;gap:56px;margin-left:auto;flex-wrap:wrap;}
+      .footer-links ul{list-style:none;margin:0;padding:0;font-size:13.5px;}
+      .footer-links li{margin:7px 0;}
+      .footer-links a{color:#fff;text-decoration:none;}
+      .footer-links a:hover{text-decoration:underline;}
+      .footer-bottom{max-width:1180px;margin:0 auto;padding:0 20px 22px;font-size:11.5px;opacity:.9;}
+
+      .hidden-by-filter{display:none !important;}
+
+      @media (max-width:860px){
+        .header-inner{flex-wrap:wrap;gap:10px 16px;padding:12px 16px;}
+        .wordmark .wm-main{font-size:25px;}
+        .header-search{order:3;flex:1 1 100%;padding-top:2px;}
+        .header-nav{margin-left:auto;}
+        .header-nav .sub-links{display:none;}
+        .header-nav .main-links{font-size:13.5px;margin-top:4px;flex-wrap:wrap;justify-content:flex-end;}
+        .header-nav .main-links a{padding:0 8px;}
+        main{padding:0 16px 6px;}
+        .page-title{font-size:27px;margin:36px 0 12px;}
+        .page-lead{text-align:left;font-size:14px;}
+        .filter-panel{padding:22px 18px 24px;}
+        .filter-head{flex-direction:column;gap:18px;}
+        .h-bar{font-size:20px;}
+        .filter-row{flex-direction:column;align-items:stretch;gap:7px;}
+        .filter-row label,.filter-row .flabel{flex:none;}
+        .filter-actions{flex-direction:column;}
+        .btn-reset,.btn-search{width:100%;}
+        .uni-section{margin-top:54px;scroll-margin-top:150px;}
+        .uni-name{font-size:27px;}
+        .uni-row{flex-wrap:wrap;gap:6px 12px;}
+        .uni-row .u-desc{flex:1 1 100%;order:3;}
+        .method-head{font-size:15.5px;padding:15px 16px;}
+        .method-body{padding:4px 16px 8px;}
+        .pdf-btn{flex:1 1 130px;width:auto;}
+        .year-head{font-size:19px;}
+        .footer-links{margin-left:0;}
+      }
+      @media print{
+        .site-header,.filter-panel,.year-jumps,.site-footer,.breadcrumb{display:none !important;}
+        .method-body{display:block !important;}
+      }
+    </style>
+  </head>
+  <body>
+    <div id="gate">
+      <div class="card">
+        <span class="wm-top">大学入試 過去問・解答</span>
+        <span class="wm-main">過去問<u>ライブラリ</u></span>
+        <h1>パスワードを入力してください</h1>
+        <p>このサイトはパスワードで保護されています。パスワードは保存されないため、ページを開くたびに入力が必要です。入力後は、開いている間はそのままPDFを開けます。</p>
+        <form id="gateForm">
+          <input type="password" id="pw" autocomplete="current-password" placeholder="パスワード" />
+          <button type="submit" id="unlockBtn">開く</button>
+          <div class="err" id="gateErr"></div>
+        </form>
+      </div>
+    </div>
+
+    <div id="app">
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="wordmark" href="#top" aria-label="過去問ライブラリ トップ">
+          <span class="wm-top">大学入試 過去問・解答</span>
+          <span class="wm-main">過去問<u>ライブラリ</u></span>
+        </a>
+        <form class="header-search" id="headerSearch" role="search">
+          <input type="search" id="headerSearchInput" placeholder="大学を検索" aria-label="大学を検索" />
+          <button type="submit" aria-label="検索">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="7"/><path d="M16 16 L22 22"/></svg>
+            検索
+          </button>
+        </form>
+        <nav class="header-nav" aria-label="サイト内リンク">
+          <div class="sub-links">
+            <a href="#about">収録について</a>
+            <a href="#about">出典・利用上の注意</a>
+          </div>
+          <div class="main-links">
+            <a href="#index">収録大学一覧</a>
+            <a href="#filter">過去問を絞り込む</a>
+            <a href="#about">未収録について</a>
+          </div>
+        </nav>
+      </div>
+    </header>
+
+    <main id="top">
+      <h1 class="page-title">過去問・解答 一覧</h1>
+      <p class="page-lead">
+        志望校8大学の入試問題と解答を、大学・方式・年度・科目ごとに整理したライブラリです。問題・解答はいずれもPDF形式で、ボタンから新しいタブで開いて<span class="red-link">そのまま印刷</span>できます。収録範囲や未収録の理由は各大学の欄と<a class="red-link" href="#about">収録について</a>をご確認ください。
+      </p>
+
+      <section class="filter-panel" id="filter" aria-label="過去問を絞り込む">
+        <div class="filter-head">
+          <h2 class="h-bar">過去問を<br />絞り込む</h2>
+          <div class="filter-rows">
+            <div class="filter-row">
+              <label for="fName">大学名</label>
+              <input type="text" id="fName" placeholder="大学名を入力" autocomplete="off" />
+            </div>
+            <div class="filter-row">
+              <span class="flabel" id="subjLabel">科目</span>
+              <div class="pills" role="group" aria-labelledby="subjLabel" id="subjPills">
+                <button type="button" class="pill" data-subject="英語" aria-pressed="false">英語</button>
+                <button type="button" class="pill" data-subject="国語" aria-pressed="false">国語</button>
+                <button type="button" class="pill" data-subject="日本史" aria-pressed="false">日本史</button>
+              </div>
+            </div>
+            <div class="filter-row">
+              <span class="flabel" id="yearLabel">年度</span>
+              <div class="pills" role="group" aria-labelledby="yearLabel" id="yearPills"></div>
+            </div>
+          </div>
+        </div>
+        <div class="filter-actions">
+          <button type="button" class="btn-reset" id="btnReset">リセット</button>
+          <button type="button" class="btn-search" id="btnSearch">検索</button>
+        </div>
+        <p class="filter-count" id="filterCount" role="status"></p>
+      </section>
+
+      <section id="index" aria-label="収録大学一覧">
+        <h2 class="h-bar section-head">収録大学</h2>
+        <div class="uni-index" id="uniIndex"></div>
+      </section>
+
+      <div id="loading">読み込み中…</div>
+      <div id="uniSections"></div>
+      <p class="empty-result" id="emptyResult">条件に合う過去問がありません。絞り込みをリセットしてください。</p>
+
+      <section class="about" id="about" aria-label="収録について">
+        <h2 class="h-bar section-head" style="margin-top:0;">収録について</h2>
+        <ul class="notes">
+          <li>収録している問題・解答は、大学公式サイトおよび教学社「赤本オンライン」で公開されていたPDFをもとに収集しました。現行ページから削除されていた年度分は、Wayback Machineの保存版から回収しています（該当箇所に明記）。</li>
+          <li>問題・解答のPDFは、ボタンから新しいタブで開いて、そのまま印刷できます。</li>
+          <li>解答は原則として公式に公開された正解・解答例です。専修大学の英語の問題は、大学公表時点で長文本文が掲載されていない著作権マスク版です。</li>
+          <li>各科目の「解説」は現在準備中です。公式解答をもとに作成し、順次追加します。</li>
+          <li>本ライブラリはパスワードで保護されています。パスワードは保存されないため、開くたびに入力が必要です。</li>
+          <li>本ライブラリは個人の学習用に収集したものです。リンクの共有範囲にはご注意ください。</li>
+        </ul>
+      </section>
+    </main>
+
+    <div class="breadcrumb">過去問ライブラリ &nbsp;＞&nbsp; 過去問・解答 一覧</div>
+
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <div class="footer-brand">
+          <span class="wm-main">過去問<u>ライブラリ</u></span>
+          <p>志望校8大学の過去問・解答を収録。問題と解答はPDFで開いて、そのまま印刷できます。</p>
+        </div>
+        <div class="footer-links">
+          <ul>
+            <li><a href="#index">収録大学一覧</a></li>
+            <li><a href="#filter">過去問を絞り込む</a></li>
+            <li><a href="#about">収録について</a></li>
+          </ul>
+          <ul id="footerUnis1"></ul>
+          <ul id="footerUnis2"></ul>
+        </div>
+      </div>
+      <div class="footer-bottom">過去問ライブラリ ― 個人学習用に収集した大学入試の過去問題・解答集です。出典：各大学公式サイト／赤本オンライン／Wayback Machine</div>
+    </footer>
+    </div>
 
 <script>
 const SALT = new Uint8Array([163,245,156,30,123,45,72,6,229,193,154,4,189,114,243,134]);
@@ -113,7 +355,7 @@ async function openPdf(path, btn) {
   const win = window.open('', '_blank');
   try {
     if (blobCache.has(path)) { win.location = blobCache.get(path); return; }
-    if (btn) { btn.disabled = true; btn.textContent = '復号中'; }
+    if (btn) { btn.disabled = true; btn.dataset.html = btn.innerHTML; btn.textContent = '復号中'; }
     const plain = await fetchDecrypted(path);
     const url = URL.createObjectURL(new Blob([plain], { type: 'application/pdf' }));
     blobCache.set(path, url);
@@ -122,69 +364,220 @@ async function openPdf(path, btn) {
     if (win) win.close();
     alert('PDFの復号に失敗しました。');
   } finally {
-    if (btn) { btn.disabled = false; btn.textContent = btn.dataset.label; }
+    if (btn) { btn.disabled = false; if (btn.dataset.html) btn.innerHTML = btn.dataset.html; }
   }
 }
-function el(tag, cls, text) {
-  const e = document.createElement(tag);
-  if (cls) e.className = cls;
-  if (text != null) e.textContent = text;
-  return e;
+
+var EXT = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 L17 7"/><path d="M9 7 h8 v8"/></svg>';
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+function subjectKey(name){
+  if(name.indexOf("英語")===0) return "英語";
+  if(name.indexOf("国語")===0) return "国語";
+  return "日本史";
 }
+function pdfButton(kind, path){
+  return '<button type="button" class="pdf-btn" data-path="' + path + '">' + kind + " " + EXT + "</button>";
+}
+function pdfDisabled(kind){
+  return '<span class="pdf-btn disabled" aria-disabled="true">' + kind + 'なし</span>';
+}
+
+var uniState = [];
+
 function render(catalog) {
-  const root = document.getElementById('catalog');
-  root.textContent = '';
-  for (const u of catalog.universities) {
-    root.appendChild(el('h2', 'univ', u.name));
-    for (const g of u.groups) {
-      root.appendChild(el('h3', 'group', g.name));
-      if (g.note) root.appendChild(el('p', 'gnote', g.note));
-      if (g.placeholder) { const d = el('div', 'placeholder', g.placeholder); root.appendChild(d); continue; }
-      const table = el('table', 'sets');
-      const thead = el('tr');
-      for (const h of ['年度', '科目', '問題', '解答', '解説', '備考']) thead.appendChild(el('th', null, h));
-      table.appendChild(thead);
-      for (const s of g.sets) {
-        const tr = el('tr');
-        tr.appendChild(el('td', 'yr', s.year + '年度'));
-        tr.appendChild(el('td', 'subj', s.subject));
-        const tdq = el('td', 'act');
-        if (s.q) {
-          const b = el('button', 'btn q', '問題');
-          b.dataset.label = '問題';
-          b.addEventListener('click', () => openPdf(s.q, b));
-          tdq.appendChild(b);
-        } else tdq.textContent = '―';
-        tr.appendChild(tdq);
-        const tda = el('td', 'act');
-        if (s.a) {
-          const b = el('button', 'btn a', '解答');
-          b.dataset.label = '解答';
-          b.addEventListener('click', () => openPdf(s.a, b));
-          tda.appendChild(b);
-        } else tda.textContent = '―';
-        tr.appendChild(tda);
-        tr.appendChild(el('td', 'kaisetsu', '準備中'));
-        const tdn = el('td', 'note');
-        if (s.status === 'question-only') tdn.appendChild(el('span', 'badge qonly', '問題のみ'));
-        if (s.status === 'missing') tdn.appendChild(el('span', 'badge miss', '未収録'));
-        if (s.note) tdn.appendChild(document.createTextNode(s.note));
-        tr.appendChild(tdn);
-        table.appendChild(tr);
-      }
-      root.appendChild(table);
-      for (const ex of g.extras || []) {
-        const d = el('div', 'extras');
-        d.appendChild(document.createTextNode(ex.label + '：'));
-        const b = el('button', 'btn q', '開く');
-        b.dataset.label = '開く';
-        b.addEventListener('click', () => openPdf(ex.file, b));
-        d.appendChild(b);
-        root.appendChild(d);
-      }
+  var indexEl = document.getElementById('uniIndex');
+  var sectionsEl = document.getElementById('uniSections');
+  indexEl.textContent = '';
+  sectionsEl.textContent = '';
+  uniState = [];
+  var allYears = {};
+  catalog.universities.forEach(function(u, ui){
+    var id = 'uni-' + ui;
+    var yearsSet = {}, total = 0, hasContent = false;
+    u.groups.forEach(function(g){ (g.sets || []).forEach(function(s){ yearsSet[s.year] = 1; if (s.q || s.a) { total++; hasContent = true; } }); });
+    var years = Object.keys(yearsSet).map(Number).sort(function(a, b){ return b - a; });
+    years.forEach(function(y){ allYears[y] = 1; });
+    var uncollected = !hasContent;
+    uniState.push({ id: id, name: u.name, uncollected: uncollected });
+
+    // ---- index row ----
+    var desc, badge;
+    if (uncollected) { desc = u.name + 'の過去問・解答 ― 未収録（公式PDF公開なし）'; badge = '<span class="u-badge gray">未収録</span>'; }
+    else {
+      var yr = years.length > 1 ? years[years.length - 1] + '〜' + years[0] + '年度' : (years.length ? years[0] + '年度' : '');
+      desc = u.name + 'の過去問・解答 ' + yr + ' ／ ' + total + 'セット';
+      badge = '<span class="u-badge">収録中</span>';
     }
-  }
+    var row = document.createElement('a');
+    row.className = 'uni-row'; row.href = '#' + id; row.dataset.uni = id;
+    row.innerHTML = '<span class="u-name">' + esc(u.name) + '</span><span class="u-desc">' + esc(desc) + '</span>' + badge + '<span class="chev-circle" aria-hidden="true">›</span>';
+    indexEl.appendChild(row);
+
+    // ---- section ----
+    var sec = document.createElement('section');
+    sec.className = 'uni-section'; sec.id = id; sec.dataset.uni = id; sec.dataset.name = u.name;
+    var html = '<h3 class="uni-name">' + esc(u.name) + '</h3>';
+    html += '<h4 class="h-bar" style="font-size:21px;margin-bottom:16px;">' + esc(u.name) + 'の過去問・解答</h4>';
+    var notes = [];
+    u.groups.forEach(function(g){ if (g.note) notes.push(g.name + ' ― ' + g.note); });
+    if (notes.length) html += '<ul class="notes">' + notes.map(function(n){ return '<li>' + esc(n) + '</li>'; }).join('') + '</ul>';
+    u.groups.forEach(function(g){
+      if (g.placeholder) html += '<div class="uncollected-box"><span class="big">未収録</span> ― ' + esc(g.placeholder) + '</div>';
+    });
+    if (!uncollected) {
+      html += '<div class="year-jumps">' + years.map(function(y){ return '<a class="year-jump" href="#' + id + '-' + y + '">' + y + '年度<span class="chev-circle" aria-hidden="true">›</span></a>'; }).join('') + '</div>';
+      years.forEach(function(y){
+        html += '<div class="year-block" id="' + id + '-' + y + '" data-year="' + y + '"><h5 class="year-head">' + y + '年度</h5>';
+        u.groups.forEach(function(g){
+          var sets = (g.sets || []).filter(function(s){ return String(s.year) === String(y); });
+          if (!sets.length) return;
+          html += '<div class="method-card" data-method="' + esc(g.name) + '">';
+          html += '<button type="button" class="method-head" aria-expanded="true"><span>' + esc(g.name) + '</span><span class="pm" aria-hidden="true">−</span></button>';
+          html += '<div class="method-body">';
+          sets.forEach(function(s){
+            var badges = '';
+            if (s.status === 'question-only') badges += '<span class="badge badge-redline">問題のみ</span>';
+            if (s.status === 'missing') badges += '<span class="badge badge-gray">未収録</span>';
+            if (s.note && s.note.indexOf('マスク') >= 0) badges += '<span class="badge badge-gray">著作権マスク版</span>';
+            html += '<div class="subject-block" data-subject="' + subjectKey(s.subject) + '">';
+            html += '<div class="subject-name">' + esc(s.subject) + badges + '</div>';
+            html += '<div class="pdf-buttons">' + (s.q ? pdfButton('問題', s.q) : pdfDisabled('問題')) + (s.a ? pdfButton('解答', s.a) : pdfDisabled('解答')) + '</div>';
+            if (s.note) html += '<div class="subject-meta">' + (s.status === 'missing' ? '<span class="warn">' + esc(s.note) + '</span>' : esc(s.note)) + '</div>';
+            if (s.status !== 'missing') html += '<div class="kaisetsu"><b>解説</b><span class="prep">準備中</span></div>';
+            html += '</div>';
+          });
+          (g.extras || []).forEach(function(ex){
+            html += '<div class="extras-block"><div class="subject-name">' + esc(ex.label) + '</div>';
+            html += '<div class="pdf-buttons"><button type="button" class="pdf-btn wide" data-path="' + ex.file + '">開く ' + EXT + '</button></div></div>';
+          });
+          html += '</div></div>';
+        });
+        html += '</div>';
+      });
+    }
+    sec.innerHTML = html;
+    sectionsEl.appendChild(sec);
+  });
+
+  // ---- year pills ----
+  var yp = document.getElementById('yearPills');
+  yp.textContent = '';
+  Object.keys(allYears).map(Number).sort(function(a, b){ return b - a; }).forEach(function(y){
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'pill'; b.dataset.year = String(y);
+    b.setAttribute('aria-pressed', 'false'); b.textContent = y + '年度';
+    yp.appendChild(b);
+  });
+
+  // ---- footer university links ----
+  var cols = [document.getElementById('footerUnis1'), document.getElementById('footerUnis2')];
+  cols[0].textContent = ''; cols[1].textContent = '';
+  var half = Math.ceil(uniState.length / 2);
+  uniState.forEach(function(st, i){
+    var li = document.createElement('li');
+    var a = document.createElement('a');
+    a.href = '#' + st.id;
+    a.textContent = st.name + (st.uncollected ? '（未収録）' : '');
+    li.appendChild(a);
+    cols[i < half ? 0 : 1].appendChild(li);
+  });
+
+  applyFilter();
 }
+
+// ---- method accordion + PDF open (event delegation) ----
+document.getElementById('uniSections').addEventListener('click', function(e){
+  var head = e.target.closest('.method-head');
+  if (head) {
+    var body = head.nextElementSibling;
+    var open = head.getAttribute('aria-expanded') === 'true';
+    head.setAttribute('aria-expanded', String(!open));
+    head.querySelector('.pm').textContent = open ? '＋' : '−';
+    body.style.display = open ? 'none' : '';
+    return;
+  }
+  var btn = e.target.closest('.pdf-btn[data-path]');
+  if (btn) openPdf(btn.dataset.path, btn);
+});
+
+// ---- filtering ----
+var fName = document.getElementById('fName');
+var headerInput = document.getElementById('headerSearchInput');
+var countEl = document.getElementById('filterCount');
+var emptyEl = document.getElementById('emptyResult');
+var activeSubjects = {}, activeYears = {};
+function pillToggle(containerId, store){
+  document.getElementById(containerId).addEventListener('click', function(e){
+    var b = e.target.closest('.pill'); if (!b) return;
+    var key = b.dataset.subject || b.dataset.year;
+    var on = b.getAttribute('aria-pressed') === 'true';
+    b.setAttribute('aria-pressed', String(!on));
+    if (on) delete store[key]; else store[key] = 1;
+    applyFilter();
+  });
+}
+pillToggle('subjPills', activeSubjects);
+pillToggle('yearPills', activeYears);
+
+function applyFilter(){
+  if (!uniState.length) return;
+  var q = (fName.value || '').trim();
+  var hasSubj = Object.keys(activeSubjects).length > 0;
+  var hasYear = Object.keys(activeYears).length > 0;
+  var visibleSets = 0, visibleUnis = 0;
+  var indexEl = document.getElementById('uniIndex');
+  uniState.forEach(function(st){
+    var sec = document.getElementById(st.id);
+    var rowEl = indexEl.querySelector('[data-uni="' + st.id + '"]');
+    var nameHit = !q || st.name.indexOf(q) >= 0;
+    var uniVisible = false;
+    if (nameHit && !st.uncollected) {
+      sec.querySelectorAll('.year-block').forEach(function(yb){
+        var yearHit = !hasYear || activeYears[yb.dataset.year];
+        var anySubj = false;
+        yb.querySelectorAll('.subject-block').forEach(function(sb){
+          var hit = yearHit && (!hasSubj || activeSubjects[sb.dataset.subject]);
+          sb.classList.toggle('hidden-by-filter', !hit);
+          if (hit) { anySubj = true; visibleSets++; }
+        });
+        yb.querySelectorAll('.method-card').forEach(function(mc){
+          var any = false;
+          mc.querySelectorAll('.subject-block').forEach(function(sb){ if (!sb.classList.contains('hidden-by-filter')) any = true; });
+          mc.classList.toggle('hidden-by-filter', !any);
+        });
+        yb.classList.toggle('hidden-by-filter', !anySubj);
+        if (anySubj) uniVisible = true;
+      });
+    }
+    if (nameHit && st.uncollected && !hasSubj && !hasYear) uniVisible = true;
+    sec.classList.toggle('hidden-by-filter', !uniVisible);
+    if (rowEl) rowEl.classList.toggle('hidden-by-filter', !uniVisible);
+    if (uniVisible) visibleUnis++;
+  });
+  var filtering = q || hasSubj || hasYear;
+  countEl.textContent = filtering ? ('該当：' + visibleUnis + '大学 ／ ' + visibleSets + 'セット') : '';
+  emptyEl.style.display = (filtering && visibleSets === 0) ? 'block' : 'none';
+}
+fName.addEventListener('input', applyFilter);
+document.getElementById('headerSearch').addEventListener('submit', function(e){
+  e.preventDefault();
+  fName.value = headerInput.value;
+  applyFilter();
+  document.getElementById('index').scrollIntoView({ behavior: 'smooth' });
+});
+headerInput.addEventListener('input', function(){ fName.value = headerInput.value; applyFilter(); });
+document.getElementById('btnSearch').addEventListener('click', function(){
+  applyFilter();
+  document.getElementById('index').scrollIntoView({ behavior: 'smooth' });
+});
+document.getElementById('btnReset').addEventListener('click', function(){
+  fName.value = ''; headerInput.value = '';
+  activeSubjects = {}; activeYears = {};
+  document.querySelectorAll('.pill').forEach(function(p){ p.setAttribute('aria-pressed', 'false'); });
+  applyFilter();
+});
+
+// ---- password gate ----
 async function tryUnlock(password) {
   cryptoKey = await deriveKey(password);
   const plain = await fetchDecrypted('catalog.enc');
