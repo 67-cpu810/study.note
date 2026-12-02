@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>過去問ライブラリ | オンライン過去問・解答一覧</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", Meiryo, "Yu Gothic", sans-serif; color: #333; background: #fff; font-size: 15px; line-height: 1.6; }
+  a { color: #005bac; }
+  .topline { height: 4px; background: #e60012; }
+  header.site { max-width: 1024px; margin: 0 auto; padding: 14px 16px 10px; display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+  header.site .logo { font-size: 26px; font-weight: bold; color: #e60012; letter-spacing: .04em; }
+  header.site .logo small { font-size: 12px; color: #666; font-weight: normal; }
+  header.site .sub { font-size: 12px; color: #888; }
+  nav.gnav { background: #e60012; }
+  nav.gnav ul { max-width: 1024px; margin: 0 auto; padding: 0 16px; list-style: none; display: flex; gap: 2px; flex-wrap: wrap; }
+  nav.gnav li { color: #fff; font-size: 13px; padding: 8px 14px; font-weight: bold; }
+  main { max-width: 1024px; margin: 0 auto; padding: 18px 16px 60px; }
+  h1.page { font-size: 22px; border-left: 6px solid #e60012; padding: 2px 0 2px 12px; margin: 6px 0 6px; }
+  p.lead { font-size: 13px; color: #555; margin: 4px 0 22px; }
+  h2.univ { background: linear-gradient(#f04b57, #e60012); color: #fff; font-size: 18px; padding: 8px 14px; border-radius: 3px; margin: 30px 0 0; }
+  h3.group { font-size: 16px; color: #c00010; border-bottom: 2px solid #e60012; padding-bottom: 4px; margin: 20px 0 6px; }
+  p.gnote { font-size: 12px; color: #666; margin: 2px 0 8px; }
+  table.sets { width: 100%; border-collapse: collapse; margin: 6px 0 10px; font-size: 14px; }
+  table.sets th, table.sets td { border: 1px solid #d9d9d9; padding: 7px 9px; vertical-align: middle; }
+  table.sets th { background: #fdeef0; color: #a00; font-weight: bold; text-align: left; white-space: nowrap; }
+  table.sets td.yr { white-space: nowrap; font-weight: bold; width: 74px; }
+  table.sets td.subj { white-space: nowrap; width: 90px; }
+  table.sets td.act { white-space: nowrap; width: 86px; text-align: center; }
+  table.sets td.kaisetsu { white-space: nowrap; width: 96px; text-align: center; color: #999; font-size: 13px; }
+  table.sets td.note { font-size: 12px; color: #666; }
+  .btn { display: inline-block; min-width: 58px; text-align: center; padding: 5px 10px; border-radius: 3px; font-size: 13px; font-weight: bold; cursor: pointer; text-decoration: none; border: 1px solid #e60012; }
+  .btn.q { background: #fff; color: #e60012; }
+  .btn.a { background: #e60012; color: #fff; }
+  .btn:hover { opacity: .82; }
+  .btn:disabled { opacity: .5; cursor: wait; }
+  .badge { display: inline-block; font-size: 11px; font-weight: bold; padding: 1px 7px; border-radius: 8px; margin-right: 6px; vertical-align: middle; }
+  .badge.qonly { background: #f60; color: #fff; }
+  .badge.miss { background: #999; color: #fff; }
+  .placeholder { border: 1px dashed #bbb; background: #fafafa; color: #555; font-size: 13px; padding: 12px 14px; margin: 8px 0 4px; }
+  .extras { font-size: 13px; margin: 4px 0 10px; }
+  footer.site { border-top: 1px solid #ddd; color: #999; font-size: 12px; text-align: center; padding: 18px 0 30px; }
+  /* password gate */
+  #gate { position: fixed; inset: 0; background: #f5f5f5; z-index: 50; display: flex; align-items: flex-start; justify-content: center; padding-top: 12vh; }
+  #gate .card { background: #fff; width: min(420px, 92vw); border-top: 5px solid #e60012; box-shadow: 0 2px 14px rgba(0,0,0,.15); padding: 28px 30px 32px; }
+  #gate h1 { font-size: 20px; color: #e60012; margin: 0 0 6px; }
+  #gate p { font-size: 13px; color: #666; margin: 0 0 18px; }
+  #gate input { width: 100%; font-size: 16px; padding: 10px 12px; border: 1px solid #ccc; border-radius: 3px; }
+  #gate button { width: 100%; margin-top: 14px; background: #e60012; color: #fff; border: 0; font-size: 15px; font-weight: bold; padding: 11px; border-radius: 3px; cursor: pointer; }
+  #gate button:disabled { opacity: .55; cursor: wait; }
+  #gate .err { color: #c00010; font-size: 13px; min-height: 20px; margin-top: 10px; }
+  #app { display: none; }
+  #loading { display: none; text-align: center; color: #888; padding: 40px 0; font-size: 14px; }
+  @media (max-width: 640px) {
+    table.sets td.note { font-size: 11px; }
+    .btn { min-width: 50px; padding: 5px 6px; }
+  }
+</style>
+</head>
+<body>
+<div id="gate">
+  <div class="card">
+    <h1>過去問ライブラリ</h1>
+    <p>このサイトはパスワードで保護されています。パスワードは<strong>開くときに1回だけ</strong>入力します。入力後は同じセッションの間ずっと開いたままになり、PDFを開くたびの再入力は不要です。</p>
+    <form id="gateForm">
+      <input type="password" id="pw" autocomplete="current-password" placeholder="パスワード">
+      <button type="submit" id="unlockBtn">開く</button>
+      <div class="err" id="gateErr"></div>
+    </form>
+  </div>
+</div>
+
+<div id="app">
+  <div class="topline"></div>
+  <header class="site">
+    <div class="logo">過去問ライブラリ <small>個人学習用</small></div>
+    <div class="sub">オンライン過去問・解答一覧</div>
+  </header>
+  <nav class="gnav"><ul><li>大学別 過去問・解答</li></ul></nav>
+  <main>
+    <h1 class="page">オンライン過去問・解答一覧</h1>
+    <p class="lead">収集した大学入試の過去問題と解答の一覧です。パスワードはこのページを開くときに1回だけ入力するもので、入力後は各セットの「問題」「解答」ボタンを押すだけで、そのままPDFが開きます（PDFビューアから印刷できます）。</p>
+    <div id="loading">読み込み中…</div>
+    <div id="catalog"></div>
+  </main>
+  <footer class="site">過去問ライブラリ（個人学習用コレクション）</footer>
+</div>
+
+<script>
+const SALT = new Uint8Array([163,245,156,30,123,45,72,6,229,193,154,4,189,114,243,134]);
+const ITERATIONS = 600000;
+let cryptoKey = null;
+const blobCache = new Map();
+
+async function deriveKey(password) {
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey(
+    { name: 'PBKDF2', salt: SALT, iterations: ITERATIONS, hash: 'SHA-256' },
+    base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+}
+async function decryptBlob(buf) {
+  const iv = buf.slice(0, 12);
+  const data = buf.slice(12);
+  return crypto.subtle.decrypt({ name: 'AES-GCM', iv }, cryptoKey, data);
+}
+async function fetchDecrypted(path) {
+  const res = await fetch(path);
+  if (!res.ok) throw new Error('fetch failed: ' + path);
+  return decryptBlob(await res.arrayBuffer());
+}
+async function openPdf(path, btn) {
+  const win = window.open('', '_blank');
+  try {
+    if (blobCache.has(path)) { win.location = blobCache.get(path); return; }
+    if (btn) { btn.disabled = true; btn.textContent = '復号中'; }
+    const plain = await fetchDecrypted(path);
+    const url = URL.createObjectURL(new Blob([plain], { type: 'application/pdf' }));
+    blobCache.set(path, url);
+    if (win) win.location = url; else location.href = url;
+  } catch (e) {
+    if (win) win.close();
+    alert('PDFの復号に失敗しました。');
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = btn.dataset.label; }
+  }
+}
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text != null) e.textContent = text;
+  return e;
+}
+function render(catalog) {
+  const root = document.getElementById('catalog');
+  root.textContent = '';
+  for (const u of catalog.universities) {
+    root.appendChild(el('h2', 'univ', u.name));
+    for (const g of u.groups) {
+      root.appendChild(el('h3', 'group', g.name));
+      if (g.note) root.appendChild(el('p', 'gnote', g.note));
+      if (g.placeholder) { const d = el('div', 'placeholder', g.placeholder); root.appendChild(d); continue; }
+      const table = el('table', 'sets');
+      const thead = el('tr');
+      for (const h of ['年度', '科目', '問題', '解答', '解説', '備考']) thead.appendChild(el('th', null, h));
+      table.appendChild(thead);
+      for (const s of g.sets) {
+        const tr = el('tr');
+        tr.appendChild(el('td', 'yr', s.year + '年度'));
+        tr.appendChild(el('td', 'subj', s.subject));
+        const tdq = el('td', 'act');
+        if (s.q) {
+          const b = el('button', 'btn q', '問題');
+          b.dataset.label = '問題';
+          b.addEventListener('click', () => openPdf(s.q, b));
+          tdq.appendChild(b);
+        } else tdq.textContent = '―';
+        tr.appendChild(tdq);
+        const tda = el('td', 'act');
+        if (s.a) {
+          const b = el('button', 'btn a', '解答');
+          b.dataset.label = '解答';
+          b.addEventListener('click', () => openPdf(s.a, b));
+          tda.appendChild(b);
+        } else tda.textContent = '―';
+        tr.appendChild(tda);
+        tr.appendChild(el('td', 'kaisetsu', '準備中'));
+        const tdn = el('td', 'note');
+        if (s.status === 'question-only') tdn.appendChild(el('span', 'badge qonly', '問題のみ'));
+        if (s.status === 'missing') tdn.appendChild(el('span', 'badge miss', '未収録'));
+        if (s.note) tdn.appendChild(document.createTextNode(s.note));
+        tr.appendChild(tdn);
+        table.appendChild(tr);
+      }
+      root.appendChild(table);
+      for (const ex of g.extras || []) {
+        const d = el('div', 'extras');
+        d.appendChild(document.createTextNode(ex.label + '：'));
+        const b = el('button', 'btn q', '開く');
+        b.dataset.label = '開く';
+        b.addEventListener('click', () => openPdf(ex.file, b));
+        d.appendChild(b);
+        root.appendChild(d);
+      }
+    }
+  }
+}
+async function tryUnlock(password) {
+  cryptoKey = await deriveKey(password);
+  const plain = await fetchDecrypted('catalog.enc');
+  const catalog = JSON.parse(new TextDecoder().decode(plain));
+  document.getElementById('gate').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+  document.getElementById('loading').style.display = 'none';
+  render(catalog);
+  try { sessionStorage.setItem('kakomon_pw', password); } catch (e) {}
+}
+document.getElementById('gateForm').addEventListener('submit', async (ev) => {
+  ev.preventDefault();
+  const btn = document.getElementById('unlockBtn');
+  const err = document.getElementById('gateErr');
+  btn.disabled = true; btn.textContent = '確認中…'; err.textContent = '';
+  try {
+    await tryUnlock(document.getElementById('pw').value);
+  } catch (e) {
+    err.textContent = 'パスワードが違います。';
+    btn.disabled = false; btn.textContent = '開く';
+  }
+});
+(async () => {
+  let saved = null;
+  try { saved = sessionStorage.getItem('kakomon_pw'); } catch (e) {}
+  if (saved) {
+    // セッション内に保存済みのパスワードがあれば、再入力を求めず自動で開く
+    const btn = document.getElementById('unlockBtn');
+    const inp = document.getElementById('pw');
+    btn.disabled = true; btn.textContent = '認証中…'; inp.disabled = true;
+    try {
+      await tryUnlock(saved);
+    } catch (e) {
+      try { sessionStorage.removeItem('kakomon_pw'); } catch (e2) {}
+      btn.disabled = false; btn.textContent = '開く'; inp.disabled = false;
+    }
+  }
+})();
+</script>
+</body>
+</html>
