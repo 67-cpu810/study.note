@@ -173,6 +173,35 @@
 
       .hidden-by-filter{display:none !important;}
 
+      /* ---------- drawer / vault / capacity ---------- */
+      .hamburger{margin-left:14px;flex:0 0 auto;width:46px;height:46px;border:1px solid var(--line);border-radius:6px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:0;}
+      .hamburger span{display:block;width:20px;height:2px;background:var(--ink);}
+      .hamburger:hover{border-color:var(--red);}
+      .hamburger:hover span{background:var(--red);}
+      .drawer-overlay{position:fixed;inset:0;background:rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .25s;z-index:290;}
+      .drawer-overlay.show{opacity:1;pointer-events:auto;}
+      .drawer{position:fixed;top:0;right:0;height:100dvh;width:min(360px,92vw);background:#fff;z-index:300;transform:translateX(105%);transition:transform .25s;box-shadow:-4px 0 24px rgba(0,0,0,.18);overflow-y:auto;padding:20px 22px 30px;}
+      .drawer.open{transform:translateX(0);}
+      .drawer-head{display:flex;align-items:center;justify-content:space-between;font-weight:900;font-size:17px;color:var(--ink);margin-bottom:8px;}
+      .drawer-head button{border:0;background:none;font-size:24px;line-height:1;color:var(--gray);padding:4px 8px;}
+      .drawer-sec{border-top:1px solid var(--line-soft);padding:18px 0 6px;margin-top:14px;}
+      .drawer-sec h3{margin:0 0 8px;font-size:15.5px;font-weight:900;color:var(--ink);border-left:5px solid var(--red);padding-left:10px;}
+      .drawer-note{font-size:12.5px;color:var(--gray);margin:6px 0 10px;line-height:1.7;}
+      .drawer input[type="password"]{width:100%;height:44px;border:1px solid var(--line);border-radius:6px;background:var(--field);padding:0 12px;font-size:15px;color:var(--ink);}
+      .drawer form button{width:100%;margin-top:10px;height:46px;background:var(--red);color:#fff;border:0;border-radius:6px;font-size:14.5px;font-weight:700;}
+      .drawer form button:disabled{opacity:.55;cursor:wait;}
+      .drawer .err{color:var(--red-dark);font-size:12.5px;font-weight:700;min-height:18px;margin-top:8px;}
+      .vault-item{border:1px solid var(--line-soft);border-radius:6px;padding:11px 13px;margin:10px 0;}
+      .vault-name{font-weight:700;font-size:14px;color:var(--ink);word-break:break-all;}
+      .vault-meta{font-size:12px;color:var(--gray);margin:2px 0 8px;}
+      .cap-bar{display:flex;height:18px;border-radius:4px;overflow:hidden;background:#eee;margin:12px 0 10px;}
+      .cap-bar .cap-main{background:var(--red);height:100%;}
+      .cap-bar .cap-vault{background:var(--orange);height:100%;}
+      .cap-list{list-style:none;margin:0;padding:0;font-size:13px;}
+      .cap-list li{margin:4px 0;display:flex;align-items:center;gap:8px;}
+      .dot{width:11px;height:11px;border-radius:2px;flex:0 0 auto;}
+      .dot-main{background:var(--red);} .dot-vault{background:var(--orange);} .dot-free{background:#ddd;}
+
       @media (max-width:860px){
         .header-inner{flex-wrap:wrap;gap:10px 16px;padding:12px 16px;}
         .wordmark .wm-main{font-size:25px;}
@@ -202,7 +231,7 @@
         .footer-links{margin-left:0;}
       }
       @media print{
-        .site-header,.filter-panel,.year-jumps,.site-footer,.breadcrumb{display:none !important;}
+        .site-header,.filter-panel,.year-jumps,.site-footer,.breadcrumb,.drawer,.drawer-overlay,.hamburger{display:none !important;}
         .method-body{display:block !important;}
       }
     </style>
@@ -247,6 +276,7 @@
             <a href="#about">未収録について</a>
           </div>
         </nav>
+        <button type="button" id="drawerBtn" class="hamburger" aria-label="メニューを開く"><span></span><span></span><span></span></button>
       </div>
     </header>
 
@@ -327,6 +357,25 @@
       </div>
       <div class="footer-bottom">過去問ライブラリ ― 個人学習用に収集した大学入試の過去問題・解答集です。出典：各大学公式サイト／赤本オンライン／Wayback Machine</div>
     </footer>
+
+    <div class="drawer-overlay" id="drawerOverlay"></div>
+    <aside class="drawer" id="drawer" aria-label="ファイルと容量">
+      <div class="drawer-head"><span>メニュー</span><button type="button" id="drawerClose" aria-label="閉じる">×</button></div>
+      <section class="drawer-sec">
+        <h3>ファイル1</h3>
+        <p class="drawer-note">独自の問題や勉強資料の置き場です。開くにはパスワードが必要です（サイト本体と同じパスワード）。</p>
+        <form id="vaultForm">
+          <input type="password" id="vaultPw" autocomplete="current-password" placeholder="パスワード" />
+          <button type="submit" id="vaultBtn">開く</button>
+          <div class="err" id="vaultErr"></div>
+        </form>
+        <div id="vaultList"></div>
+      </section>
+      <section class="drawer-sec">
+        <h3>容量</h3>
+        <div id="capArea"><p class="drawer-note">読み込み中…</p></div>
+      </section>
+    </aside>
     </div>
 
 <script>
@@ -390,6 +439,7 @@ function render(catalog) {
   indexEl.textContent = '';
   sectionsEl.textContent = '';
   uniState = [];
+  siteStats = catalog.stats || null;
   var allYears = {};
   catalog.universities.forEach(function(u, ui){
     var id = 'uni-' + ui;
@@ -575,6 +625,95 @@ document.getElementById('btnReset').addEventListener('click', function(){
   activeSubjects = {}; activeYears = {};
   document.querySelectorAll('.pill').forEach(function(p){ p.setAttribute('aria-pressed', 'false'); });
   applyFilter();
+});
+
+// ---- drawer / vault / capacity ----
+var siteStats = null;
+var vaultKey = null;
+var vaultTypes = {};
+var drawerEl = document.getElementById('drawer');
+var overlayEl = document.getElementById('drawerOverlay');
+function openDrawer(){ drawerEl.classList.add('open'); overlayEl.classList.add('show'); renderCapacity(); }
+function closeDrawer(){ drawerEl.classList.remove('open'); overlayEl.classList.remove('show'); }
+document.getElementById('drawerBtn').addEventListener('click', openDrawer);
+document.getElementById('drawerClose').addEventListener('click', closeDrawer);
+overlayEl.addEventListener('click', closeDrawer);
+function fmtBytes(b){
+  if (b == null) return '-';
+  if (b < 1024) return b + ' B';
+  var mb = b / 1048576;
+  if (mb < 1024) return mb.toFixed(1) + ' MB';
+  return (mb / 1024).toFixed(2) + ' GB';
+}
+function renderCapacity(){
+  var area = document.getElementById('capArea');
+  if (!siteStats) { area.innerHTML = '<p class="drawer-note">容量データがありません。</p>'; return; }
+  var limit = siteStats.limitBytes || 1073741824;
+  var main = siteStats.mainBytes || 0, vault = siteStats.vaultBytes || 0;
+  var free = Math.max(0, limit - main - vault);
+  var pm = (main / limit * 100), pv = (vault / limit * 100);
+  area.innerHTML =
+    '<div class="cap-bar"><span class="cap-main" style="width:' + pm.toFixed(2) + '%"></span><span class="cap-vault" style="width:' + pv.toFixed(2) + '%"></span></div>' +
+    '<ul class="cap-list">' +
+    '<li><span class="dot dot-main"></span>過去問ライブラリ：' + fmtBytes(main) + '</li>' +
+    '<li><span class="dot dot-vault"></span>ファイル1：' + fmtBytes(vault) + '</li>' +
+    '<li><span class="dot dot-free"></span>残り：' + fmtBytes(free) + '（上限 ' + fmtBytes(limit) + '）</li>' +
+    '</ul>';
+}
+async function decryptBlobWith(key, buf) {
+  const iv = buf.slice(0, 12);
+  const data = buf.slice(12);
+  return crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, data);
+}
+async function fetchDecryptedWith(key, path) {
+  const res = await fetch(path);
+  if (!res.ok) throw new Error('fetch failed: ' + path);
+  return decryptBlobWith(key, await res.arrayBuffer());
+}
+async function openVaultFile(path, btn) {
+  const win = window.open('', '_blank');
+  try {
+    if (blobCache.has(path)) { win.location = blobCache.get(path); return; }
+    if (btn) { btn.disabled = true; btn.textContent = '復号中'; }
+    const plain = await fetchDecryptedWith(vaultKey, path);
+    const url = URL.createObjectURL(new Blob([plain], { type: vaultTypes[path] || 'application/pdf' }));
+    blobCache.set(path, url);
+    if (win) win.location = url; else location.href = url;
+  } catch (e) {
+    if (win) win.close();
+    alert('ファイルの復号に失敗しました。');
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = '開く'; }
+  }
+}
+function renderVaultList(files) {
+  var el = document.getElementById('vaultList');
+  vaultTypes = {};
+  files.forEach(function(f){ vaultTypes[f.enc] = f.type || 'application/pdf'; });
+  if (!files.length) { el.innerHTML = '<p class="drawer-note">まだファイルがありません。追加したいファイルはチャットで送ってください。</p>'; return; }
+  el.innerHTML = files.map(function(f){
+    return '<div class="vault-item"><div class="vault-name">' + esc(f.name) + '</div><div class="vault-meta">' + fmtBytes(f.size) + (f.added ? ' ・ ' + esc(f.added) : '') + '</div><button type="button" class="pdf-btn wide" data-vpath="' + esc(f.enc) + '">開く</button></div>';
+  }).join('');
+}
+document.getElementById('vaultList').addEventListener('click', function(e){
+  var btn = e.target.closest('[data-vpath]');
+  if (btn) openVaultFile(btn.dataset.vpath, btn);
+});
+document.getElementById('vaultForm').addEventListener('submit', async (ev) => {
+  ev.preventDefault();
+  const btn = document.getElementById('vaultBtn');
+  const err = document.getElementById('vaultErr');
+  btn.disabled = true; btn.textContent = '確認中…'; err.textContent = '';
+  try {
+    vaultKey = await deriveKey(document.getElementById('vaultPw').value);
+    const plain = await fetchDecryptedWith(vaultKey, 'vault1.enc');
+    const vault = JSON.parse(new TextDecoder().decode(plain));
+    document.getElementById('vaultForm').style.display = 'none';
+    renderVaultList(vault.files || []);
+  } catch (e) {
+    err.textContent = 'パスワードが違います。';
+    btn.disabled = false; btn.textContent = '開く';
+  }
 });
 
 // ---- password gate ----
