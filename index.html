@@ -429,6 +429,30 @@
         .slider-arrow{display:none;}
         .login-section{padding:24px 20px 28px;}
       }
+      /* ---------- library: akahon design-mind (C) ---------- */
+      #app.state-library .site-header{border-top:8px solid var(--red);}
+      .lib-hero{margin:26px -20px 0;overflow:hidden;}
+      .c-viewport{overflow:visible;}
+      .c-track{display:flex;gap:14px;transition:transform 1.6s cubic-bezier(.25,.6,.3,1);will-change:transform;}
+      .c-slide{flex:0 0 calc(86.96% - 1.8px);aspect-ratio:1.5;border-radius:16px;overflow:hidden;position:relative;cursor:pointer;background:#eee;}
+      @media (min-width:695px){ .c-slide{flex-basis:calc(57.14% - 6px);} }
+      @media (min-width:1194px){ .c-track{gap:15px;} .c-slide{flex-basis:calc(42.553% - 8.6px);} }
+      .c-slide img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;}
+      .c-slide::after{content:"";position:absolute;left:0;bottom:0;width:100%;height:52%;background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.6));pointer-events:none;}
+      .c-slide-body{position:absolute;left:1.5rem;bottom:1.25rem;z-index:1;color:#fff;}
+      .c-cat{display:inline-block;padding:0 10px;font-size:11px;line-height:20px;letter-spacing:.07em;border:1px solid #fff;border-radius:3rem;}
+      .c-slide-title{margin-top:.7rem;font-size:clamp(1.05rem,1.67vw,1.5rem);font-weight:400;line-height:1.35;letter-spacing:.03em;font-feature-settings:normal;}
+      .c-slide-sub{font-size:12.5px;margin-top:2px;opacity:.92;}
+      .c-dots{display:flex;gap:8px;justify-content:center;margin-top:16px;}
+      .c-dots button{width:8px;height:8px;border-radius:50%;border:0;background:#e0e0e0;padding:0;cursor:pointer;transition:.3s;}
+      .c-dots button.active{background:var(--red);}
+      #libraryView .page-title{text-align:left;}
+      #libraryView .page-title::before{content:"";display:inline-block;width:6px;height:36px;margin:0 1rem -5px 0;background:var(--red);}
+      @media (max-width:768px){
+        .lib-hero{margin:18px -16px 0;}
+        #libraryView .page-title::before{height:28px;margin-right:14px;}
+      }
+
       @media print{
         .site-header,.filter-panel,.year-jumps,.site-footer,.breadcrumb,.drawer,.drawer-overlay,.hamburger{display:none !important;}
         .method-body{display:block !important;}
@@ -571,7 +595,7 @@
     </div>
 
     <div id="libraryView">
-      <div class="gw-slider" id="hero" aria-label="大学別バナー"></div>
+      <div class="lib-hero" id="hero" aria-label="大学別バナー"><div class="c-viewport"><div class="c-track" id="heroTrack"></div></div><div class="c-dots" id="heroDots"></div></div>
       <h1 class="page-title" id="libraryTop">過去問・解答 一覧</h1>
       <p class="page-lead">
         志望校8大学の入試問題と解答を、大学・方式・年度・科目ごとに整理。解きたい1セットに、最短でたどり着けるライブラリです。
@@ -1137,46 +1161,63 @@ var IMG_SLIDES = [
   { img:'img/banner-komazawa.jpg', tag:'傾向と対策', title:'駒澤大学', sub:'法学部 T方式（学部別）', btn:'傾向と対策を見る', key:'komazawa', dark:false }
 ];
 var slideIdx = 0, slideTimer = null;
-function slideHtml(s){
-  return '<div class="islide' + (s.dark ? ' on-dark' : '') + '" data-slide-idx="' + IMG_SLIDES.indexOf(s) + '">' +
-    '<img src="' + s.img + '" alt="">' +
-    '<div class="islide-text"><span class="i-tag">' + esc(s.tag) + '</span>' +
-    '<div class="i-title">' + s.title + '</div>' +
-    '<div class="i-sub">' + esc(s.sub) + '</div>' +
-    '<span class="i-btn">' + esc(s.btn) + ' ›</span></div></div>';
+function heroSlideHtml(s){
+  var t = s.key ? TRENDS.find(function(x){ return x.key === s.key; }) : null;
+  var title = t ? t.uni : s.title.replace('<br>', ' ');
+  return '<div class="c-slide" data-hidx="' + IMG_SLIDES.indexOf(s) + '"><img src="' + s.img + '" alt="">' +
+    '<span class="c-slide-body"><span class="c-cat">' + esc(s.tag) + '</span>' +
+    '<span class="c-slide-title" style="display:block;">' + esc(title) + '</span>' +
+    '<span class="c-slide-sub" style="display:block;">' + esc(s.sub) + '</span></span></div>';
+}
+function heroStep(){
+  var track = document.getElementById('heroTrack');
+  if (!track || !track.children.length) return 0;
+  var gap = parseFloat(getComputedStyle(track).gap) || 14;
+  return track.children[0].offsetWidth + gap;
 }
 function goSlide(i){
-  var track = document.getElementById('sliderTrack');
+  var track = document.getElementById('heroTrack');
   if (!track) return;
-  var n = track.children.length;
-  slideIdx = ((i % n) + n) % n;
-  track.style.transform = 'translateX(-' + (slideIdx * 100) + '%)';
-  var dots = document.getElementById('sliderDots');
-  if (dots) Array.prototype.forEach.call(dots.children, function(d, di){ d.classList.toggle('active', di === slideIdx); });
+  var n = IMG_SLIDES.length;
+  slideIdx = i;
+  track.style.transform = 'translateX(-' + (slideIdx * heroStep()) + 'px)';
+  var dots = document.getElementById('heroDots');
+  if (dots) Array.prototype.forEach.call(dots.children, function(d, di){ d.classList.toggle('active', di === ((slideIdx % n) + n) % n); });
+  if (slideIdx >= n) {
+    setTimeout(function(){
+      track.style.transition = 'none';
+      slideIdx = 0;
+      track.style.transform = 'translateX(0px)';
+      requestAnimationFrame(function(){ requestAnimationFrame(function(){ track.style.transition = ''; }); });
+    }, 1650);
+  }
 }
-function startSlider(){
-  stopSlider();
-  slideTimer = setInterval(function(){ goSlide(slideIdx + 1); }, 5200);
-}
+function startSlider(){ stopSlider(); slideTimer = setInterval(function(){ goSlide(slideIdx + 1); }, 4000); }
 function stopSlider(){ if (slideTimer) { clearInterval(slideTimer); slideTimer = null; } }
 function renderHero(){
-  var el = document.getElementById('hero');
-  if (!el) return;
-  var slides = IMG_SLIDES;
-  el.innerHTML = '<div class="gw-track" id="sliderTrack">' + slides.map(slideHtml).join('') + '</div>' +
-    '<button type="button" class="slider-arrow prev" id="slidePrev" aria-label="前のバナー">‹</button>' +
-    '<button type="button" class="slider-arrow next" id="slideNext" aria-label="次のバナー">›</button>' +
-    '<div class="slider-dots" id="sliderDots">' + slides.map(function(_, i){ return '<button type="button" data-slide="' + i + '" aria-label="バナー' + (i + 1) + '"></button>'; }).join('') + '</div>';
-  goSlide(0);
-  startSlider();
-  el.addEventListener('mouseenter', stopSlider);
-  el.addEventListener('mouseleave', startSlider);
-  document.getElementById('slidePrev').addEventListener('click', function(e){ e.stopPropagation(); goSlide(slideIdx - 1); startSlider(); });
-  document.getElementById('slideNext').addEventListener('click', function(e){ e.stopPropagation(); goSlide(slideIdx + 1); startSlider(); });
-  document.getElementById('sliderDots').addEventListener('click', function(e){
-    var d = e.target.closest('[data-slide]');
-    if (d) { e.stopPropagation(); goSlide(Number(d.dataset.slide)); startSlider(); }
+  var track = document.getElementById('heroTrack');
+  if (!track) return;
+  var all = IMG_SLIDES.concat(IMG_SLIDES.slice(0, 3));
+  track.innerHTML = all.map(heroSlideHtml).join('');
+  var dots = document.getElementById('heroDots');
+  dots.innerHTML = IMG_SLIDES.map(function(_, i){ return '<button type="button" data-hdot="' + i + '" aria-label="バナー' + (i + 1) + '"></button>'; }).join('');
+  dots.addEventListener('click', function(e){
+    var d = e.target.closest('[data-hdot]');
+    if (d) { goSlide(Number(d.dataset.hdot)); startSlider(); }
   });
+  track.addEventListener('click', function(e){
+    var sl = e.target.closest('.c-slide');
+    if (!sl) return;
+    var s = IMG_SLIDES[Number(sl.dataset.hidx) % IMG_SLIDES.length];
+    if (!s) return;
+    if (s.key) openTrend(s.key);
+    else { var u = document.getElementById('libraryTop'); if (u) u.scrollIntoView({ behavior: 'smooth' }); }
+  });
+  slideIdx = 0;
+  track.style.transition = 'none';
+  track.style.transform = 'translateX(0px)';
+  requestAnimationFrame(function(){ requestAnimationFrame(function(){ track.style.transition = ''; }); });
+  startSlider();
 }
 function renderTrend(){
   var el = document.getElementById('trendList');
@@ -1200,14 +1241,6 @@ function openTrend(key){
     if (target) setTimeout(function(){ target.scrollIntoView(); }, 60);
   }
 }
-document.getElementById('hero').addEventListener('click', function(e){
-  var sl = e.target.closest('.islide');
-  if (!sl) return;
-  var s = IMG_SLIDES[Number(sl.dataset.slideIdx)];
-  if (!s) return;
-  if (s.key) openTrend(s.key);
-  else { var u = document.getElementById('libraryTop'); if (u) u.scrollIntoView({ behavior: 'smooth' }); }
-});
 document.querySelectorAll('.trendLink').forEach(function(a){ a.addEventListener('click', function(e){ e.preventDefault(); openTrend(null); }); });
 document.getElementById('trendBack').addEventListener('click', function(){
   document.getElementById('app').classList.remove('trend-on');
