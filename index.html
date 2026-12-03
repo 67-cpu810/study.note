@@ -438,7 +438,7 @@
       /* ---------- library: akahon design-mind (C) ---------- */
       #app.state-library .site-header{border-top:8px solid var(--red);}
       .lib-hero{margin:26px 0 0;overflow:hidden;}
-      .c-track{display:flex;gap:14px;will-change:transform;}
+      .c-track{display:flex;gap:14px;}
       .c-track.animate{transition:transform 1.6s cubic-bezier(.25,.6,.3,1);}
       .c-slide{flex:0 0 calc(86.96% - 1.8px);aspect-ratio:1.5;border-radius:16px;overflow:hidden;position:relative;cursor:pointer;background:#eee;}
       @media (min-width:695px){ .c-slide{flex-basis:calc(57.14% - 6px);} }
@@ -593,7 +593,7 @@
     </div>
 
     <div id="libraryView">
-      <div class="lib-hero" id="hero" aria-label="大学別バナー"><div class="c-track" id="heroTrack"></div></div>
+      <div class="lib-hero" id="hero" aria-label="大学別バナー"><div class="c-track animate" id="heroTrack"></div></div>
       <h1 class="page-title" id="libraryTop">過去問・解答 一覧</h1>
       <p class="page-lead">
         志望校8大学の入試問題と解答を、大学・方式・年度・科目ごとに整理。解きたい1セットに、最短でたどり着けるライブラリです。
@@ -1153,10 +1153,17 @@ function bannerHtml(t){
     '<span class="b-catch">' + esc(t.catch) + '</span></a>';
 }
 var IMG_SLIDES = [
-  { img:'img/banner-main.jpg', tag:'過去問ライブラリ', title:'志望校8大学の<br>過去問・解答', sub:'2024〜2026年度・3年分を収録', btn:'掲載大学を見る', action:'unis', dark:false },
-  { img:'img/banner-hosei.jpg', tag:'傾向と対策', title:'法政大学', sub:'法学部・経済学部 A方式II日程', btn:'傾向と対策を見る', key:'hosei-law', dark:false },
-  { img:'img/banner-meiji.jpg', tag:'傾向と対策', title:'明治大学', sub:'政治経済学部・情報コミュニケーション学部', btn:'傾向と対策を見る', key:'meiji-seikei', dark:true },
-  { img:'img/banner-komazawa.jpg', tag:'傾向と対策', title:'駒澤大学', sub:'法学部 T方式（学部別）', btn:'傾向と対策を見る', key:'komazawa', dark:false }
+  { img:'img/banner-main.jpg', key:null },
+  { img:'img/banner-hosei-law.jpg', key:'hosei-law' },
+  { img:'img/banner-hosei-keizai.jpg', key:'hosei-keizai' },
+  { img:'img/banner-meiji-seikei.jpg', key:'meiji-seikei' },
+  { img:'img/banner-meiji-johocomm.jpg', key:'meiji-johocomm' },
+  { img:'img/banner-kokugakuin.jpg', key:'kokugakuin' },
+  { img:'img/banner-meigaku.jpg', key:'meigaku' },
+  { img:'img/banner-senshu.jpg', key:'senshu' },
+  { img:'img/banner-komazawa.jpg', key:'komazawa' },
+  { img:'img/banner-kanagawa.jpg', key:'kanagawa' },
+  { img:'img/banner-teikyo.jpg', key:'teikyo' }
 ];
 var slideTimer = null, heroHold = false, heroDragged = false, heroResumeT = null;
 var heroIdx = 0, heroJumpT = null;
@@ -1176,8 +1183,14 @@ function heroOffset(idx){
 function heroApply(animate){
   var track = document.getElementById('heroTrack');
   if (!track) return;
-  track.classList.toggle('animate', !!animate);
-  track.style.transform = 'translateX(' + heroOffset(heroIdx) + 'px)';
+  if (!animate) {
+    track.classList.remove('animate');
+    track.style.transform = 'translate3d(' + heroOffset(heroIdx) + 'px,0,0)';
+    void track.offsetWidth;
+    track.classList.add('animate');
+  } else {
+    track.style.transform = 'translate3d(' + heroOffset(heroIdx) + 'px,0,0)';
+  }
 }
 function heroNormalize(){
   var n = IMG_SLIDES.length;
@@ -1222,7 +1235,7 @@ function renderHero(){
     if (!dragging) return;
     var dx = e.clientX - startX;
     if (Math.abs(dx) > 6) heroDragged = true;
-    if (heroDragged) track.style.transform = 'translateX(' + (baseOff + dx) + 'px)';
+    if (heroDragged) track.style.transform = 'translate3d(' + (baseOff + dx) + 'px,0,0)';
   });
   window.addEventListener('pointerup', function(e){
     if (!dragging) return;
