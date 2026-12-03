@@ -251,6 +251,26 @@
       .gw-card .err{color:var(--red-dark);font-size:13px;font-weight:700;min-height:18px;text-align:center;}
       a.gw-card{text-decoration:none;cursor:pointer;}
       .gw-wide{border:3px solid #e3e3e6;border-radius:16px;background:#fff;padding:6px 28px 14px;margin-top:36px;position:relative;z-index:1;}
+
+      /* ---------- gateway image slider (akahon-style, 1100x578 class) ---------- */
+      .gw-slider{position:relative;overflow:hidden;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.20);aspect-ratio:1100/578;max-width:1040px;margin:30px auto 4px;background:#eee;z-index:1;}
+      .gw-track{display:flex;height:100%;transition:transform .65s cubic-bezier(.4,0,.2,1);}
+      .islide{flex:0 0 100%;position:relative;cursor:pointer;overflow:hidden;}
+      .islide img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;}
+      .islide-text{position:absolute;left:0;top:0;bottom:0;width:60%;display:flex;flex-direction:column;justify-content:center;padding:0 10px 0 42px;z-index:2;text-align:left;}
+      .islide .i-tag{align-self:flex-start;background:var(--red);color:#fff;font-size:12px;font-weight:900;border-radius:3px;padding:2px 12px;letter-spacing:.14em;box-shadow:0 2px 8px rgba(0,0,0,.25);}
+      .islide .i-title{font-size:40px;font-weight:900;line-height:1.25;margin-top:13px;color:var(--ink);letter-spacing:.02em;}
+      .islide .i-sub{font-size:15.5px;font-weight:700;margin-top:7px;color:var(--body);}
+      .islide .i-btn{margin-top:15px;align-self:flex-start;background:var(--ink);color:#fff;font-size:13px;font-weight:900;border-radius:999px;padding:8px 20px;box-shadow:0 3px 10px rgba(0,0,0,.28);}
+      .islide.on-dark .i-title{color:#fff;text-shadow:0 3px 12px rgba(0,0,0,.45);}
+      .islide.on-dark .i-sub{color:#f0eefc;text-shadow:0 2px 8px rgba(0,0,0,.4);}
+      .islide.on-dark .i-btn{background:#fff;color:var(--ink);}
+      @media (max-width:760px){
+        .gw-slider{aspect-ratio:11/8.6;margin:22px auto 2px;}
+        .islide-text{width:82%;padding:0 8px 0 20px;}
+        .islide .i-title{font-size:25px;}
+        .islide .i-sub{font-size:13px;}
+      }
       @media (max-width:760px){
         .gw-cards{grid-template-columns:1fr;}
         .gw-catch{font-size:22px;}
@@ -465,27 +485,7 @@
             <div class="gw-name">過去問<u>ライブラリ</u></div>
           </div>
         </div>
-        <div class="gw-visual">
-          <div class="book" style="transform:rotate(-6deg) scale(.84);flex:0 0 auto;"><span class="book-uni">志望校</span><span class="book-title">過去問</span><span class="book-sub">英語・国語・日本史</span><span class="book-year">2027</span></div>
-          <div class="gw-monitor">
-            <div class="m-head">法政大学 法学部 2026年度 英語</div>
-            <p class="m-q">〔I〕次の英文を読んで、後の問いに答えなさい。</p>
-            <div class="m-line" style="width:96%"></div>
-            <div class="m-line" style="width:88%"></div>
-            <div class="m-line" style="width:92%"></div>
-            <div class="m-line" style="width:64%"></div>
-            <p class="m-q">問1　下線部(a)の意味に最も近いものを選びなさい。</p>
-          </div>
-          <div class="gw-phone">
-            <div class="m-line" style="width:80%;background:#f3b8c6"></div>
-            <div class="m-line"></div>
-            <div class="m-line" style="width:88%"></div>
-            <div class="m-line"></div>
-            <div class="m-line" style="width:70%"></div>
-            <div class="m-line" style="background:#f3b8c6"></div>
-            <div class="m-line" style="width:84%"></div>
-          </div>
-        </div>
+        <div class="gw-slider" id="hero" aria-label="大学別バナー"></div>
         <div class="gw-catch">志望校の過去問対策を、もっと効率的に。</div>
         <p class="gw-sub">志望校8大学・2024〜2026年度の入試問題と解答を収録。公式解答をもとに作成した解説PDFも、あわせて閲覧できます。</p>
         <div class="gw-pills">
@@ -1105,18 +1105,20 @@ function bannerHtml(t){
     '<span class="b-fac">' + esc(t.fac) + '｜試験日 ' + esc(t.date) + '</span>' +
     '<span class="b-catch">' + esc(t.catch) + '</span></a>';
 }
-var SLIDE_KEYS = ['hosei-law', 'meiji-seikei', 'kokugakuin', 'meigaku', 'senshu', 'komazawa', 'kanagawa', 'teikyo'];
+var IMG_SLIDES = [
+  { img:'img/banner-main.jpg', tag:'過去問ライブラリ', title:'志望校8大学の<br>過去問・解答', sub:'2024〜2026年度・3年分を収録', btn:'掲載大学を見る', action:'unis', dark:false },
+  { img:'img/banner-hosei.jpg', tag:'傾向と対策', title:'法政大学', sub:'法学部・経済学部 A方式II日程', btn:'傾向と対策を見る', key:'hosei-law', dark:false },
+  { img:'img/banner-meiji.jpg', tag:'傾向と対策', title:'明治大学', sub:'政治経済学部・情報コミュニケーション学部', btn:'傾向と対策を見る', key:'meiji-seikei', dark:true },
+  { img:'img/banner-komazawa.jpg', tag:'傾向と対策', title:'駒澤大学', sub:'法学部 T方式（学部別）', btn:'傾向と対策を見る', key:'komazawa', dark:false }
+];
 var slideIdx = 0, slideTimer = null;
-function slideHtml(t){
-  return '<div class="slide" data-trend="' + t.key + '" style="background:' + t.grad + '">' +
-    '<div class="slide-text"><span class="s-tag">傾向と対策</span>' +
-    '<div class="s-uni">' + esc(t.uni) + '</div>' +
-    '<div class="s-fac">' + esc(t.fac) + '｜試験日 ' + esc(t.date) + '</div>' +
-    '<div class="s-catch">' + esc(t.catch) + '</div>' +
-    '<span class="s-btn">傾向と対策を見る ›</span></div>' +
-    '<div class="slide-book"><div class="book"><span class="book-uni">' + esc(t.uni) + '</span>' +
-    '<span class="book-title">過去問</span><span class="book-sub">英語・国語・日本史</span>' +
-    '<span class="book-year">2027</span></div></div></div>';
+function slideHtml(s){
+  return '<div class="islide' + (s.dark ? ' on-dark' : '') + '" data-slide-idx="' + IMG_SLIDES.indexOf(s) + '">' +
+    '<img src="' + s.img + '" alt="">' +
+    '<div class="islide-text"><span class="i-tag">' + esc(s.tag) + '</span>' +
+    '<div class="i-title">' + s.title + '</div>' +
+    '<div class="i-sub">' + esc(s.sub) + '</div>' +
+    '<span class="i-btn">' + esc(s.btn) + ' ›</span></div></div>';
 }
 function goSlide(i){
   var track = document.getElementById('sliderTrack');
@@ -1135,8 +1137,8 @@ function stopSlider(){ if (slideTimer) { clearInterval(slideTimer); slideTimer =
 function renderHero(){
   var el = document.getElementById('hero');
   if (!el) return;
-  var slides = SLIDE_KEYS.map(function(k){ return TRENDS.find(function(t){ return t.key === k; }); }).filter(Boolean);
-  el.innerHTML = '<div class="slider-track" id="sliderTrack">' + slides.map(slideHtml).join('') + '</div>' +
+  var slides = IMG_SLIDES;
+  el.innerHTML = '<div class="gw-track" id="sliderTrack">' + slides.map(slideHtml).join('') + '</div>' +
     '<button type="button" class="slider-arrow prev" id="slidePrev" aria-label="前のバナー">‹</button>' +
     '<button type="button" class="slider-arrow next" id="slideNext" aria-label="次のバナー">›</button>' +
     '<div class="slider-dots" id="sliderDots">' + slides.map(function(_, i){ return '<button type="button" data-slide="' + i + '" aria-label="バナー' + (i + 1) + '"></button>'; }).join('') + '</div>';
@@ -1174,8 +1176,12 @@ function openTrend(key){
   }
 }
 document.getElementById('hero').addEventListener('click', function(e){
-  var b = e.target.closest('[data-trend]');
-  if (b) { e.preventDefault(); openTrend(b.dataset.trend); }
+  var sl = e.target.closest('.islide');
+  if (!sl) return;
+  var s = IMG_SLIDES[Number(sl.dataset.slideIdx)];
+  if (!s) return;
+  if (s.key) openTrend(s.key);
+  else if (s.action === 'unis') { var u = document.getElementById('landingUnis'); if (u) u.scrollIntoView({ behavior: 'smooth' }); }
 });
 document.querySelectorAll('.trendLink').forEach(function(a){ a.addEventListener('click', function(e){ e.preventDefault(); openTrend(null); }); });
 document.getElementById('trendBack').addEventListener('click', function(){
