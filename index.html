@@ -429,12 +429,19 @@
         .slider-arrow{display:none;}
         .login-section{padding:24px 20px 28px;}
       }
+      @media (max-width:1300px){
+        .header-inner{flex-wrap:wrap;gap:10px 16px;}
+        .header-search{order:5;flex:1 1 100%;padding-top:2px;}
+        .header-nav{margin-left:auto;}
+      }
+
       /* ---------- library: akahon design-mind (C) ---------- */
       #app.state-library .site-header{border-top:8px solid var(--red);}
-      .lib-hero{margin:26px -20px 0;}
+      .lib-hero{margin:26px 0 0;}
       .c-scroller{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;cursor:grab;-webkit-overflow-scrolling:touch;}
       .c-scroller::-webkit-scrollbar{display:none;}
       .c-scroller.dragging{cursor:grabbing;scroll-snap-type:none;}
+      .c-scroller.animating{scroll-snap-type:none;}
       .c-slide{flex:0 0 calc(86.96% - 1.8px);aspect-ratio:1.5;border-radius:16px;overflow:hidden;position:relative;cursor:pointer;background:#eee;scroll-snap-align:start;}
       @media (min-width:695px){ .c-slide{flex-basis:calc(57.14% - 6px);} }
       @media (min-width:1194px){ .c-scroller{gap:15px;} .c-slide{flex-basis:calc(42.553% - 8.6px);} }
@@ -447,7 +454,7 @@
       #libraryView .page-title{text-align:left;}
       #libraryView .page-title::before{content:"";display:inline-block;width:6px;height:36px;margin:0 1rem -5px 0;background:var(--red);}
       @media (max-width:768px){
-        .lib-hero{margin:18px -16px 0;}
+        .lib-hero{margin:18px 0 0;}
         #libraryView .page-title::before{height:28px;margin-right:14px;}
       }
 
@@ -1165,6 +1172,26 @@ function heroStep(){
   var gap = parseFloat(getComputedStyle(sc).gap) || 14;
   return sc.children[0].offsetWidth + gap;
 }
+var heroAnim = null;
+function heroAnimateTo(target){
+  var sc = document.getElementById('heroScroller');
+  if (!sc) return;
+  if (heroAnim) cancelAnimationFrame(heroAnim);
+  var from = sc.scrollLeft;
+  var diff = target - from;
+  if (!diff) return;
+  sc.classList.add('animating');
+  var t0 = null;
+  function frame(ts){
+    if (!t0) t0 = ts;
+    var p = Math.min(1, (ts - t0) / 900);
+    var e = 1 - Math.pow(1 - p, 3);
+    sc.scrollLeft = from + diff * e;
+    if (p < 1) { heroAnim = requestAnimationFrame(frame); }
+    else { heroAnim = null; sc.classList.remove('animating'); }
+  }
+  heroAnim = requestAnimationFrame(frame);
+}
 function heroAdvance(){
   var sc = document.getElementById('heroScroller');
   if (!sc || heroHold || document.hidden) return;
@@ -1172,7 +1199,7 @@ function heroAdvance(){
   var n = IMG_SLIDES.length;
   var idx = Math.round(sc.scrollLeft / step);
   if (idx >= n) { sc.scrollLeft -= n * step; idx = 0; }
-  sc.scrollTo({ left: (idx + 1) * step, behavior: 'smooth' });
+  heroAnimateTo((idx + 1) * step);
 }
 function startSlider(){ stopSlider(); slideTimer = setInterval(heroAdvance, 4000); }
 function stopSlider(){ if (slideTimer) { clearInterval(slideTimer); slideTimer = null; } }
@@ -1205,6 +1232,7 @@ function renderHero(){
   }, { passive: true });
   var downX = 0, downL = 0, dragging = false;
   sc.addEventListener('pointerdown', function(e){
+    if (heroAnim) { cancelAnimationFrame(heroAnim); heroAnim = null; sc.classList.remove('animating'); }
     heroHoldOn();
     if (e.pointerType === 'mouse') { dragging = true; heroDragged = false; downX = e.clientX; downL = sc.scrollLeft; }
   });
@@ -1229,6 +1257,7 @@ function renderHero(){
     else { var u = document.getElementById('libraryTop'); if (u) u.scrollIntoView({ behavior: 'smooth' }); }
   }, true);
   startSlider();
+  document.addEventListener('visibilitychange', function(){ if (!document.hidden) startSlider(); });
 }
 function renderTrend(){
   var el = document.getElementById('trendList');
