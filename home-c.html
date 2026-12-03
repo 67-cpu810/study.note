@@ -455,21 +455,19 @@
       .c-notice .n-date{font-size:14px;color:#353535;flex:0 0 auto;}
       .c-notice .n-badge{flex:0 0 auto;font-size:10px;font-weight:600;border:1px solid #353535;border-radius:4px;padding:2px 8px;line-height:1.5;color:#353535;}
       .c-notice .n-title{font-size:14px;line-height:1.8;color:#353535;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-      .c-hero{margin:22px -20px 0;overflow:hidden;}
-      .c-viewport{overflow:visible;}
-      .c-track{display:flex;gap:14px;transition:transform 1.6s cubic-bezier(.25,.6,.3,1);will-change:transform;}
-      .c-slide{flex:0 0 calc(86.96% - 1.8px);aspect-ratio:1.5;border-radius:16px;overflow:hidden;position:relative;cursor:pointer;background:#eee;}
+      .c-hero{margin:22px -20px 0;}
+      .c-scroller{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;cursor:grab;-webkit-overflow-scrolling:touch;}
+      .c-scroller::-webkit-scrollbar{display:none;}
+      .c-scroller.dragging{cursor:grabbing;scroll-snap-type:none;}
+      .c-slide{flex:0 0 calc(86.96% - 1.8px);aspect-ratio:1.5;border-radius:16px;overflow:hidden;position:relative;cursor:pointer;background:#eee;scroll-snap-align:start;}
       @media (min-width:695px){ .c-slide{flex-basis:calc(57.14% - 6px);} }
-      @media (min-width:1194px){ .c-track{gap:15px;} .c-slide{flex-basis:calc(42.553% - 8.6px);} }
-      .c-slide img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;}
+      @media (min-width:1194px){ .c-scroller{gap:15px;} .c-slide{flex-basis:calc(42.553% - 8.6px);} }
+      .c-slide img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;user-select:none;-webkit-user-drag:none;}
       .c-slide::after{content:"";position:absolute;left:0;bottom:0;width:100%;height:52%;background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.6));pointer-events:none;}
       .c-slide-body{position:absolute;left:1.5rem;bottom:1.25rem;z-index:1;color:#fff;}
       .c-cat{display:inline-block;padding:0 10px;font-size:11px;line-height:20px;letter-spacing:.07em;border:1px solid #fff;border-radius:3rem;}
       .c-slide-title{margin-top:.7rem;font-size:clamp(1.05rem,1.67vw,1.5rem);font-weight:400;line-height:1.35;letter-spacing:.03em;font-feature-settings:normal;}
       .c-slide-sub{font-size:12.5px;margin-top:2px;opacity:.92;}
-      .c-dots{display:flex;gap:8px;justify-content:center;margin-top:16px;}
-      .c-dots button{width:8px;height:8px;border-radius:50%;border:0;background:#e0e0e0;padding:0;cursor:pointer;transition:.3s;}
-      .c-dots button.active{background:#e60012;}
       .c-sec{border-top:1px solid #d4d4d4;margin-top:64px;padding-top:56px;}
       .c-sec-title{font-size:clamp(1.6rem,2.5vw,2.25rem);font-weight:700;line-height:1;letter-spacing:.03em;color:#353535;padding-bottom:40px;}
       .c-sec-title::before{content:"";display:inline-block;width:6px;height:36px;margin:0 1rem -5px 0;background:#e60012;}
@@ -642,8 +640,7 @@
       </a>
 
       <div class="c-hero" aria-label="大学別バナー">
-        <div class="c-viewport"><div class="c-track" id="cTrack"></div></div>
-        <div class="c-dots" id="cDots"></div>
+        <div class="c-scroller" id="cScroller"></div>
       </div>
 
       <section class="c-sec" style="border-top:0;margin-top:56px;padding-top:0;">
@@ -1425,61 +1422,77 @@ document.getElementById('uniIndex').addEventListener('click', function(e){
 });
 document.querySelectorAll('[data-trend-key]').forEach(function(el){ el.addEventListener('click', function(e){ e.preventDefault(); openTrend(el.dataset.trendKey); }); });
 
-// ---- C: ヒーロースライダー（2.35枚見せ・speed 1600・autoplay 4000） ----
-var cIdx = 0, cTimer = null;
+// ---- C: ヒーロースライダー（スクロールスナップ方式・ボタンなし） ----
+var cTimer = null, cHold = false, cDragged = false, cResumeT = null;
+function cStep(){
+  var sc = document.getElementById('cScroller');
+  if (!sc || !sc.children.length) return 0;
+  var gap = parseFloat(getComputedStyle(sc).gap) || 14;
+  return sc.children[0].offsetWidth + gap;
+}
+function cAdvance(){
+  var sc = document.getElementById('cScroller');
+  if (!sc || cHold || document.hidden) return;
+  var step = cStep(); if (!step) return;
+  var n = IMG_SLIDES.length;
+  var idx = Math.round(sc.scrollLeft / step);
+  if (idx >= n) { sc.scrollLeft -= n * step; idx = 0; }
+  sc.scrollTo({ left: (idx + 1) * step, behavior: 'smooth' });
+}
+function cStart(){ cStop(); cTimer = setInterval(cAdvance, 4000); }
+function cStop(){ if (cTimer) { clearInterval(cTimer); cTimer = null; } }
+function cHoldOn(){ cHold = true; cStop(); if (cResumeT) { clearTimeout(cResumeT); cResumeT = null; } }
+function cHoldOff(){
+  if (cResumeT) clearTimeout(cResumeT);
+  cResumeT = setTimeout(function(){ cHold = false; cStart(); }, 5000);
+}
 function cSlideHtml(s){
-  var title = s.key ? (TRENDS.find(function(t){ return t.key === s.key; }) || {}).uni || s.title : s.title.replace('<br>', ' ');
-  return '<div class="c-slide" data-cidx="' + IMG_SLIDES.indexOf(s) + '"><img src="' + s.img + '" alt="">' +
+  var t = s.key ? TRENDS.find(function(x){ return x.key === s.key; }) : null;
+  var title = t ? t.uni : s.title.replace('<br>', ' ');
+  return '<div class="c-slide" data-cidx="' + IMG_SLIDES.indexOf(s) + '"><img src="' + s.img + '" alt="" draggable="false">' +
     '<span class="c-slide-body"><span class="c-cat">' + esc(s.tag) + '</span>' +
     '<span class="c-slide-title" style="display:block;">' + esc(title) + '</span>' +
     '<span class="c-slide-sub" style="display:block;">' + esc(s.sub) + '</span></span></div>';
 }
-function cStep(){
-  var track = document.getElementById('cTrack');
-  if (!track || !track.children.length) return 0;
-  var gap = parseFloat(getComputedStyle(track).gap) || 14;
-  return track.children[0].offsetWidth + gap;
-}
-function cGo(i, animate){
-  var track = document.getElementById('cTrack');
-  if (!track) return;
-  var n = IMG_SLIDES.length;
-  cIdx = i;
-  track.style.transition = animate === false ? 'none' : '';
-  track.style.transform = 'translateX(-' + (cIdx * cStep()) + 'px)';
-  var dots = document.getElementById('cDots');
-  if (dots) Array.prototype.forEach.call(dots.children, function(d, di){ d.classList.toggle('active', di === ((cIdx % n) + n) % n); });
-  if (cIdx >= n) {
-    setTimeout(function(){
-      track.style.transition = 'none';
-      cIdx = 0;
-      track.style.transform = 'translateX(0px)';
-      requestAnimationFrame(function(){ requestAnimationFrame(function(){ track.style.transition = ''; }); });
-    }, 1650);
-  }
-}
-function cStart(){ cStop(); cTimer = setInterval(function(){ cGo(cIdx + 1); }, 4000); }
-function cStop(){ if (cTimer) { clearInterval(cTimer); cTimer = null; } }
 function renderCHero(){
-  var track = document.getElementById('cTrack');
-  if (!track) return;
+  var sc = document.getElementById('cScroller');
+  if (!sc) return;
   var all = IMG_SLIDES.concat(IMG_SLIDES.slice(0, 3));
-  track.innerHTML = all.map(cSlideHtml).join('');
-  var dots = document.getElementById('cDots');
-  dots.innerHTML = IMG_SLIDES.map(function(_, i){ return '<button type="button" data-cdot="' + i + '" aria-label="バナー' + (i + 1) + '"></button>'; }).join('');
-  dots.addEventListener('click', function(e){
-    var d = e.target.closest('[data-cdot]');
-    if (d) { cGo(Number(d.dataset.cdot)); cStart(); }
+  sc.innerHTML = all.map(cSlideHtml).join('');
+  var normT = null;
+  sc.addEventListener('scroll', function(){
+    clearTimeout(normT);
+    normT = setTimeout(function(){
+      var step = cStep(); if (!step) return;
+      var n = IMG_SLIDES.length;
+      if (sc.scrollLeft >= n * step - 2) sc.scrollLeft -= n * step;
+    }, 150);
+  }, { passive: true });
+  var downX = 0, downL = 0, dragging = false;
+  sc.addEventListener('pointerdown', function(e){
+    cHoldOn();
+    if (e.pointerType === 'mouse') { dragging = true; cDragged = false; downX = e.clientX; downL = sc.scrollLeft; }
   });
-  track.addEventListener('click', function(e){
+  window.addEventListener('pointermove', function(e){
+    if (!dragging) return;
+    var dx = e.clientX - downX;
+    if (Math.abs(dx) > 6) { cDragged = true; sc.classList.add('dragging'); }
+    if (cDragged) sc.scrollLeft = downL - dx;
+  });
+  window.addEventListener('pointerup', function(){
+    if (dragging) { dragging = false; sc.classList.remove('dragging'); }
+    cHoldOff();
+  });
+  sc.addEventListener('wheel', function(){ cHoldOn(); cHoldOff(); }, { passive: true });
+  sc.addEventListener('click', function(e){
+    if (cDragged) { e.preventDefault(); e.stopPropagation(); cDragged = false; return; }
     var sl = e.target.closest('.c-slide');
     if (!sl) return;
     var s = IMG_SLIDES[Number(sl.dataset.cidx) % IMG_SLIDES.length];
     if (!s) return;
     if (s.key) openTrend(s.key);
     else { var p = document.getElementById('cName'); if (p) { p.scrollIntoView({ behavior: 'smooth', block: 'center' }); p.focus({ preventScroll: true }); } }
-  });
-  cGo(0, false);
+  }, true);
   cStart();
 }
 
