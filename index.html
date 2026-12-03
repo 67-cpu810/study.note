@@ -437,19 +437,13 @@
 
       /* ---------- library: akahon design-mind (C) ---------- */
       #app.state-library .site-header{border-top:8px solid var(--red);}
-      .lib-hero{margin:26px 0 0;}
-      .c-scroller{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;cursor:grab;-webkit-overflow-scrolling:touch;}
-      .c-scroller::-webkit-scrollbar{display:none;}
-      .c-scroller.dragging{cursor:grabbing;scroll-snap-type:none;}
-      .c-scroller.animating{scroll-snap-type:none;}
-      .c-slide{flex:0 0 calc(86.96% - 1.8px);aspect-ratio:1.5;border-radius:16px;overflow:hidden;position:relative;cursor:pointer;background:#eee;scroll-snap-align:start;}
+      .lib-hero{margin:26px 0 0;overflow:hidden;}
+      .c-track{display:flex;gap:14px;will-change:transform;}
+      .c-track.animate{transition:transform 1.6s cubic-bezier(.25,.6,.3,1);}
+      .c-slide{flex:0 0 calc(86.96% - 1.8px);aspect-ratio:1.5;border-radius:16px;overflow:hidden;position:relative;cursor:pointer;background:#eee;}
       @media (min-width:695px){ .c-slide{flex-basis:calc(57.14% - 6px);} }
-      @media (min-width:1194px){ .c-scroller{gap:15px;} .c-slide{flex-basis:calc(42.553% - 8.6px);} }
+      @media (min-width:1194px){ .c-track{gap:15px;} .c-slide{flex-basis:calc(42.553% - 8.6px);} }
       .c-slide img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;user-select:none;-webkit-user-drag:none;}
-      .c-slide-body{position:absolute;left:1.5rem;bottom:1.25rem;z-index:1;color:#fff;}
-      .c-cat{display:inline-block;padding:0 10px;font-size:11px;line-height:20px;letter-spacing:.07em;border:1px solid #fff;border-radius:3rem;}
-      .c-slide-title{margin-top:.7rem;font-size:clamp(1.05rem,1.67vw,1.5rem);font-weight:400;line-height:1.35;letter-spacing:.03em;font-feature-settings:normal;}
-      .c-slide-sub{font-size:12.5px;margin-top:2px;opacity:.92;}
       #libraryView .page-title{text-align:left;}
       #libraryView .page-title::before{content:"";display:inline-block;width:6px;height:36px;margin:0 1rem -5px 0;background:var(--red);}
       @media (max-width:768px){
@@ -599,7 +593,7 @@
     </div>
 
     <div id="libraryView">
-      <div class="lib-hero" id="hero" aria-label="大学別バナー"><div class="c-scroller" id="heroScroller"></div></div>
+      <div class="lib-hero" id="hero" aria-label="大学別バナー"><div class="c-track" id="heroTrack"></div></div>
       <h1 class="page-title" id="libraryTop">過去問・解答 一覧</h1>
       <p class="page-lead">
         志望校8大学の入試問題と解答を、大学・方式・年度・科目ごとに整理。解きたい1セットに、最短でたどり着けるライブラリです。
@@ -1165,40 +1159,37 @@ var IMG_SLIDES = [
   { img:'img/banner-komazawa.jpg', tag:'傾向と対策', title:'駒澤大学', sub:'法学部 T方式（学部別）', btn:'傾向と対策を見る', key:'komazawa', dark:false }
 ];
 var slideTimer = null, heroHold = false, heroDragged = false, heroResumeT = null;
-function heroStep(){
-  var sc = document.getElementById('heroScroller');
-  if (!sc || !sc.children.length) return 0;
-  var gap = parseFloat(getComputedStyle(sc).gap) || 14;
-  return sc.children[0].offsetWidth + gap;
+var heroIdx = 0, heroJumpT = null;
+function heroGeom(){
+  var track = document.getElementById('heroTrack');
+  var hero = document.getElementById('hero');
+  if (!track || !hero || !track.children.length) return null;
+  var gap = parseFloat(getComputedStyle(track).gap) || 14;
+  var w = track.children[0].offsetWidth;
+  if (!w) return null;
+  return { step: w + gap, pad: (hero.clientWidth - w) / 2, clones: 3 };
 }
-var heroAnim = null;
-function heroAnimateTo(target){
-  var sc = document.getElementById('heroScroller');
-  if (!sc) return;
-  if (heroAnim) cancelAnimationFrame(heroAnim);
-  var from = sc.scrollLeft;
-  var diff = target - from;
-  if (!diff) return;
-  sc.classList.add('animating');
-  var t0 = null;
-  function frame(ts){
-    if (!t0) t0 = ts;
-    var p = Math.min(1, (ts - t0) / 900);
-    var e = 1 - Math.pow(1 - p, 3);
-    sc.scrollLeft = from + diff * e;
-    if (p < 1) { heroAnim = requestAnimationFrame(frame); }
-    else { heroAnim = null; sc.classList.remove('animating'); }
-  }
-  heroAnim = requestAnimationFrame(frame);
+function heroOffset(idx){
+  var g = heroGeom(); if (!g) return 0;
+  return g.pad - (idx + g.clones) * g.step;
+}
+function heroApply(animate){
+  var track = document.getElementById('heroTrack');
+  if (!track) return;
+  track.classList.toggle('animate', !!animate);
+  track.style.transform = 'translateX(' + heroOffset(heroIdx) + 'px)';
+}
+function heroNormalize(){
+  var n = IMG_SLIDES.length;
+  if (heroIdx >= n) { heroIdx -= n; heroApply(false); }
+  else if (heroIdx < 0) { heroIdx += n; heroApply(false); }
 }
 function heroAdvance(){
-  var sc = document.getElementById('heroScroller');
-  if (!sc || heroHold || document.hidden) return;
-  var step = heroStep(); if (!step) return;
-  var n = IMG_SLIDES.length;
-  var idx = Math.round(sc.scrollLeft / step);
-  if (idx >= n) { sc.scrollLeft -= n * step; idx = 0; }
-  heroAnimateTo((idx + 1) * step);
+  if (heroHold || document.hidden) return;
+  heroIdx++;
+  heroApply(true);
+  if (heroJumpT) clearTimeout(heroJumpT);
+  heroJumpT = setTimeout(heroNormalize, 1700);
 }
 function startSlider(){ stopSlider(); slideTimer = setInterval(heroAdvance, 4000); }
 function stopSlider(){ if (slideTimer) { clearInterval(slideTimer); slideTimer = null; } }
@@ -1208,43 +1199,48 @@ function heroHoldOff(){
   heroResumeT = setTimeout(function(){ heroHold = false; startSlider(); }, 5000);
 }
 function heroSlideHtml(s){
-  var t = s.key ? TRENDS.find(function(x){ return x.key === s.key; }) : null;
-  var title = t ? t.uni : s.title.replace('<br>', ' ');
-  return '<div class="c-slide" data-hidx="' + IMG_SLIDES.indexOf(s) + '"><img src="' + s.img + '" alt="" draggable="false">' +
-    '</div>';
+  return '<div class="c-slide" data-hidx="' + IMG_SLIDES.indexOf(s) + '"><img src="' + s.img + '" alt="" draggable="false"></div>';
 }
 function renderHero(){
-  var sc = document.getElementById('heroScroller');
-  if (!sc) return;
-  var all = IMG_SLIDES.concat(IMG_SLIDES.slice(0, 3));
-  sc.innerHTML = all.map(heroSlideHtml).join('');
-  var normT = null;
-  sc.addEventListener('scroll', function(){
-    clearTimeout(normT);
-    normT = setTimeout(function(){
-      var step = heroStep(); if (!step) return;
-      var n = IMG_SLIDES.length;
-      if (sc.scrollLeft >= n * step - 2) sc.scrollLeft -= n * step;
-    }, 150);
-  }, { passive: true });
-  var downX = 0, downL = 0, dragging = false;
-  sc.addEventListener('pointerdown', function(e){
-    if (heroAnim) { cancelAnimationFrame(heroAnim); heroAnim = null; sc.classList.remove('animating'); }
+  var track = document.getElementById('heroTrack');
+  if (!track) return;
+  var n = IMG_SLIDES.length;
+  var all = IMG_SLIDES.slice(n - 3).concat(IMG_SLIDES, IMG_SLIDES.slice(0, 3));
+  track.innerHTML = all.map(heroSlideHtml).join('');
+  heroIdx = 0;
+  heroApply(false);
+  window.addEventListener('resize', function(){ heroApply(false); });
+  var startX = 0, baseOff = 0, dragging = false;
+  track.addEventListener('pointerdown', function(e){
     heroHoldOn();
-    if (e.pointerType === 'mouse') { dragging = true; heroDragged = false; downX = e.clientX; downL = sc.scrollLeft; }
+    if (heroJumpT) { clearTimeout(heroJumpT); heroJumpT = null; }
+    dragging = true; heroDragged = false;
+    startX = e.clientX; baseOff = heroOffset(heroIdx);
+    track.classList.remove('animate');
   });
   window.addEventListener('pointermove', function(e){
     if (!dragging) return;
-    var dx = e.clientX - downX;
-    if (Math.abs(dx) > 6) { heroDragged = true; sc.classList.add('dragging'); }
-    if (heroDragged) sc.scrollLeft = downL - dx;
+    var dx = e.clientX - startX;
+    if (Math.abs(dx) > 6) heroDragged = true;
+    if (heroDragged) track.style.transform = 'translateX(' + (baseOff + dx) + 'px)';
   });
-  window.addEventListener('pointerup', function(){
-    if (dragging) { dragging = false; sc.classList.remove('dragging'); }
+  window.addEventListener('pointerup', function(e){
+    if (!dragging) return;
+    dragging = false;
+    if (heroDragged) {
+      var g = heroGeom();
+      if (g) {
+        var dx = e.clientX - startX;
+        var vIdx = Math.round((g.pad - (baseOff + dx)) / g.step) - g.clones;
+        heroIdx = Math.max(-1, Math.min(IMG_SLIDES.length, vIdx));
+        heroApply(true);
+        if (heroJumpT) clearTimeout(heroJumpT);
+        heroJumpT = setTimeout(heroNormalize, 1700);
+      }
+    }
     heroHoldOff();
   });
-  sc.addEventListener('wheel', function(){ heroHoldOn(); heroHoldOff(); }, { passive: true });
-  sc.addEventListener('click', function(e){
+  track.addEventListener('click', function(e){
     if (heroDragged) { e.preventDefault(); e.stopPropagation(); heroDragged = false; return; }
     var sl = e.target.closest('.c-slide');
     if (!sl) return;
@@ -1310,6 +1306,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   if (ok) {
     document.getElementById('app').classList.add('state-library');
     window.scrollTo(0, 0);
+    heroApply(false); startSlider();
   } else {
     cryptoKey = null;
     err.textContent = 'パスワードが違います。';

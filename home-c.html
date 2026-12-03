@@ -455,19 +455,14 @@
       .c-notice .n-date{font-size:14px;color:#353535;flex:0 0 auto;}
       .c-notice .n-badge{flex:0 0 auto;font-size:10px;font-weight:600;border:1px solid #353535;border-radius:4px;padding:2px 8px;line-height:1.5;color:#353535;}
       .c-notice .n-title{font-size:14px;line-height:1.8;color:#353535;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-      .c-hero{margin:22px 0 0;}
-      .c-scroller{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;cursor:grab;-webkit-overflow-scrolling:touch;}
-      .c-scroller::-webkit-scrollbar{display:none;}
-      .c-scroller.dragging{cursor:grabbing;scroll-snap-type:none;}
-      .c-scroller.animating{scroll-snap-type:none;}
-      .c-slide{flex:0 0 calc(86.96% - 1.8px);aspect-ratio:1.5;border-radius:16px;overflow:hidden;position:relative;cursor:pointer;background:#eee;scroll-snap-align:start;}
+      .c-hero{margin:22px 0 0;overflow:hidden;}
+      .lib-hero{margin:26px 0 0;overflow:hidden;}
+      .c-track{display:flex;gap:14px;will-change:transform;}
+      .c-track.animate{transition:transform 1.6s cubic-bezier(.25,.6,.3,1);}
+      .c-slide{flex:0 0 calc(86.96% - 1.8px);aspect-ratio:1.5;border-radius:16px;overflow:hidden;position:relative;cursor:pointer;background:#eee;}
       @media (min-width:695px){ .c-slide{flex-basis:calc(57.14% - 6px);} }
-      @media (min-width:1194px){ .c-scroller{gap:15px;} .c-slide{flex-basis:calc(42.553% - 8.6px);} }
+      @media (min-width:1194px){ .c-track{gap:15px;} .c-slide{flex-basis:calc(42.553% - 8.6px);} }
       .c-slide img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;user-select:none;-webkit-user-drag:none;}
-      .c-slide-body{position:absolute;left:1.5rem;bottom:1.25rem;z-index:1;color:#fff;}
-      .c-cat{display:inline-block;padding:0 10px;font-size:11px;line-height:20px;letter-spacing:.07em;border:1px solid #fff;border-radius:3rem;}
-      .c-slide-title{margin-top:.7rem;font-size:clamp(1.05rem,1.67vw,1.5rem);font-weight:400;line-height:1.35;letter-spacing:.03em;font-feature-settings:normal;}
-      .c-slide-sub{font-size:12.5px;margin-top:2px;opacity:.92;}
       .c-sec{border-top:1px solid #d4d4d4;margin-top:64px;padding-top:56px;}
       .c-sec-title{font-size:clamp(1.6rem,2.5vw,2.25rem);font-weight:700;line-height:1;letter-spacing:.03em;color:#353535;padding-bottom:40px;}
       .c-sec-title::before{content:"";display:inline-block;width:6px;height:36px;margin:0 1rem -5px 0;background:#e60012;}
@@ -640,7 +635,7 @@
       </a>
 
       <div class="c-hero" aria-label="大学別バナー">
-        <div class="c-scroller" id="cScroller"></div>
+        <div class="c-track" id="cTrack"></div>
       </div>
 
       <section class="c-sec" style="border-top:0;margin-top:56px;padding-top:0;">
@@ -762,7 +757,7 @@
     </div>
 
     <div id="libraryView">
-      <div class="gw-slider" id="hero" aria-label="大学別バナー"></div>
+      <div class="lib-hero" id="hero" aria-label="大学別バナー"><div class="c-track" id="heroTrack"></div></div>
       <h1 class="page-title" id="libraryTop">過去問・解答 一覧</h1>
       <p class="page-lead">
         志望校8大学の入試問題と解答を、大学・方式・年度・科目ごとに整理。解きたい1セットに、最短でたどり着けるライブラリです。
@@ -1328,47 +1323,99 @@ var IMG_SLIDES = [
   { img:'img/banner-meiji.jpg', tag:'傾向と対策', title:'明治大学', sub:'政治経済学部・情報コミュニケーション学部', btn:'傾向と対策を見る', key:'meiji-seikei', dark:true },
   { img:'img/banner-komazawa.jpg', tag:'傾向と対策', title:'駒澤大学', sub:'法学部 T方式（学部別）', btn:'傾向と対策を見る', key:'komazawa', dark:false }
 ];
-var slideIdx = 0, slideTimer = null;
-function slideHtml(s){
-  return '<div class="islide' + (s.dark ? ' on-dark' : '') + '" data-slide-idx="' + IMG_SLIDES.indexOf(s) + '">' +
-    '<img src="' + s.img + '" alt="">' +
-    '<div class="islide-text"><span class="i-tag">' + esc(s.tag) + '</span>' +
-    '<div class="i-title">' + s.title + '</div>' +
-    '<div class="i-sub">' + esc(s.sub) + '</div>' +
-    '<span class="i-btn">' + esc(s.btn) + ' ›</span></div></div>';
+var slideTimer = null, heroHold = false, heroDragged = false, heroResumeT = null;
+var heroIdx = 0, heroJumpT = null;
+function heroGeom(){
+  var track = document.getElementById('heroTrack');
+  var hero = document.getElementById('hero');
+  if (!track || !hero || !track.children.length) return null;
+  var gap = parseFloat(getComputedStyle(track).gap) || 14;
+  var w = track.children[0].offsetWidth;
+  if (!w) return null;
+  return { step: w + gap, pad: (hero.clientWidth - w) / 2, clones: 3 };
 }
-function goSlide(i){
-  var track = document.getElementById('sliderTrack');
+function heroOffset(idx){
+  var g = heroGeom(); if (!g) return 0;
+  return g.pad - (idx + g.clones) * g.step;
+}
+function heroApply(animate){
+  var track = document.getElementById('heroTrack');
   if (!track) return;
-  var n = track.children.length;
-  slideIdx = ((i % n) + n) % n;
-  track.style.transform = 'translateX(-' + (slideIdx * 100) + '%)';
-  var dots = document.getElementById('sliderDots');
-  if (dots) Array.prototype.forEach.call(dots.children, function(d, di){ d.classList.toggle('active', di === slideIdx); });
+  track.classList.toggle('animate', !!animate);
+  track.style.transform = 'translateX(' + heroOffset(heroIdx) + 'px)';
 }
-function startSlider(){
-  stopSlider();
-  slideTimer = setInterval(function(){ goSlide(slideIdx + 1); }, 5200);
+function heroNormalize(){
+  var n = IMG_SLIDES.length;
+  if (heroIdx >= n) { heroIdx -= n; heroApply(false); }
+  else if (heroIdx < 0) { heroIdx += n; heroApply(false); }
 }
+function heroAdvance(){
+  if (heroHold || document.hidden) return;
+  heroIdx++;
+  heroApply(true);
+  if (heroJumpT) clearTimeout(heroJumpT);
+  heroJumpT = setTimeout(heroNormalize, 1700);
+}
+function startSlider(){ stopSlider(); slideTimer = setInterval(heroAdvance, 4000); }
 function stopSlider(){ if (slideTimer) { clearInterval(slideTimer); slideTimer = null; } }
+function heroHoldOn(){ heroHold = true; stopSlider(); if (heroResumeT) { clearTimeout(heroResumeT); heroResumeT = null; } }
+function heroHoldOff(){
+  if (heroResumeT) clearTimeout(heroResumeT);
+  heroResumeT = setTimeout(function(){ heroHold = false; startSlider(); }, 5000);
+}
+function heroSlideHtml(s){
+  return '<div class="c-slide" data-hidx="' + IMG_SLIDES.indexOf(s) + '"><img src="' + s.img + '" alt="" draggable="false"></div>';
+}
 function renderHero(){
-  var el = document.getElementById('hero');
-  if (!el) return;
-  var slides = IMG_SLIDES;
-  el.innerHTML = '<div class="gw-track" id="sliderTrack">' + slides.map(slideHtml).join('') + '</div>' +
-    '<button type="button" class="slider-arrow prev" id="slidePrev" aria-label="前のバナー">‹</button>' +
-    '<button type="button" class="slider-arrow next" id="slideNext" aria-label="次のバナー">›</button>' +
-    '<div class="slider-dots" id="sliderDots">' + slides.map(function(_, i){ return '<button type="button" data-slide="' + i + '" aria-label="バナー' + (i + 1) + '"></button>'; }).join('') + '</div>';
-  goSlide(0);
-  startSlider();
-  el.addEventListener('mouseenter', stopSlider);
-  el.addEventListener('mouseleave', startSlider);
-  document.getElementById('slidePrev').addEventListener('click', function(e){ e.stopPropagation(); goSlide(slideIdx - 1); startSlider(); });
-  document.getElementById('slideNext').addEventListener('click', function(e){ e.stopPropagation(); goSlide(slideIdx + 1); startSlider(); });
-  document.getElementById('sliderDots').addEventListener('click', function(e){
-    var d = e.target.closest('[data-slide]');
-    if (d) { e.stopPropagation(); goSlide(Number(d.dataset.slide)); startSlider(); }
+  var track = document.getElementById('heroTrack');
+  if (!track) return;
+  var n = IMG_SLIDES.length;
+  var all = IMG_SLIDES.slice(n - 3).concat(IMG_SLIDES, IMG_SLIDES.slice(0, 3));
+  track.innerHTML = all.map(heroSlideHtml).join('');
+  heroIdx = 0;
+  heroApply(false);
+  window.addEventListener('resize', function(){ heroApply(false); });
+  var startX = 0, baseOff = 0, dragging = false;
+  track.addEventListener('pointerdown', function(e){
+    heroHoldOn();
+    if (heroJumpT) { clearTimeout(heroJumpT); heroJumpT = null; }
+    dragging = true; heroDragged = false;
+    startX = e.clientX; baseOff = heroOffset(heroIdx);
+    track.classList.remove('animate');
   });
+  window.addEventListener('pointermove', function(e){
+    if (!dragging) return;
+    var dx = e.clientX - startX;
+    if (Math.abs(dx) > 6) heroDragged = true;
+    if (heroDragged) track.style.transform = 'translateX(' + (baseOff + dx) + 'px)';
+  });
+  window.addEventListener('pointerup', function(e){
+    if (!dragging) return;
+    dragging = false;
+    if (heroDragged) {
+      var g = heroGeom();
+      if (g) {
+        var dx = e.clientX - startX;
+        var vIdx = Math.round((g.pad - (baseOff + dx)) / g.step) - g.clones;
+        heroIdx = Math.max(-1, Math.min(IMG_SLIDES.length, vIdx));
+        heroApply(true);
+        if (heroJumpT) clearTimeout(heroJumpT);
+        heroJumpT = setTimeout(heroNormalize, 1700);
+      }
+    }
+    heroHoldOff();
+  });
+  track.addEventListener('click', function(e){
+    if (heroDragged) { e.preventDefault(); e.stopPropagation(); heroDragged = false; return; }
+    var sl = e.target.closest('.c-slide');
+    if (!sl) return;
+    var s = IMG_SLIDES[Number(sl.dataset.hidx) % IMG_SLIDES.length];
+    if (!s) return;
+    if (s.key) openTrend(s.key);
+    else { var u = document.getElementById('libraryTop'); if (u) u.scrollIntoView({ behavior: 'smooth' }); }
+  }, true);
+  startSlider();
+  document.addEventListener('visibilitychange', function(){ if (!document.hidden) startSlider(); });
 }
 function renderTrend(){
   var el = document.getElementById('trendList');
@@ -1392,14 +1439,6 @@ function openTrend(key){
     if (target) setTimeout(function(){ target.scrollIntoView(); }, 60);
   }
 }
-document.getElementById('hero').addEventListener('click', function(e){
-  var sl = e.target.closest('.islide');
-  if (!sl) return;
-  var s = IMG_SLIDES[Number(sl.dataset.slideIdx)];
-  if (!s) return;
-  if (s.key) openTrend(s.key);
-  else { var u = document.getElementById('libraryTop'); if (u) u.scrollIntoView({ behavior: 'smooth' }); }
-});
 document.querySelectorAll('.trendLink').forEach(function(a){ a.addEventListener('click', function(e){ e.preventDefault(); openTrend(null); }); });
 document.getElementById('trendBack').addEventListener('click', function(){
   document.getElementById('app').classList.remove('trend-on');
@@ -1422,42 +1461,39 @@ document.getElementById('uniIndex').addEventListener('click', function(e){
 });
 document.querySelectorAll('[data-trend-key]').forEach(function(el){ el.addEventListener('click', function(e){ e.preventDefault(); openTrend(el.dataset.trendKey); }); });
 
-// ---- C: ヒーロースライダー（スクロールスナップ方式・ボタンなし） ----
+// ---- C: ヒーロースライダー（中央寄せトラック方式・ボタンなし） ----
 var cTimer = null, cHold = false, cDragged = false, cResumeT = null;
-function cStep(){
-  var sc = document.getElementById('cScroller');
-  if (!sc || !sc.children.length) return 0;
-  var gap = parseFloat(getComputedStyle(sc).gap) || 14;
-  return sc.children[0].offsetWidth + gap;
+var cIdx = 0, cJumpT = null;
+function cGeom(){
+  var track = document.getElementById('cTrack');
+  var hero = track ? track.parentElement : null;
+  if (!track || !hero || !track.children.length) return null;
+  var gap = parseFloat(getComputedStyle(track).gap) || 14;
+  var w = track.children[0].offsetWidth;
+  if (!w) return null;
+  return { step: w + gap, pad: (hero.clientWidth - w) / 2, clones: 3 };
 }
-var cAnim = null;
-function cAnimateTo(target){
-  var sc = document.getElementById('cScroller');
-  if (!sc) return;
-  if (cAnim) cancelAnimationFrame(cAnim);
-  var from = sc.scrollLeft;
-  var diff = target - from;
-  if (!diff) return;
-  sc.classList.add('animating');
-  var t0 = null;
-  function frame(ts){
-    if (!t0) t0 = ts;
-    var p = Math.min(1, (ts - t0) / 900);
-    var e = 1 - Math.pow(1 - p, 3);
-    sc.scrollLeft = from + diff * e;
-    if (p < 1) { cAnim = requestAnimationFrame(frame); }
-    else { cAnim = null; sc.classList.remove('animating'); }
-  }
-  cAnim = requestAnimationFrame(frame);
+function cOffset(idx){
+  var g = cGeom(); if (!g) return 0;
+  return g.pad - (idx + g.clones) * g.step;
+}
+function cApply(animate){
+  var track = document.getElementById('cTrack');
+  if (!track) return;
+  track.classList.toggle('animate', !!animate);
+  track.style.transform = 'translateX(' + cOffset(cIdx) + 'px)';
+}
+function cNormalize(){
+  var n = IMG_SLIDES.length;
+  if (cIdx >= n) { cIdx -= n; cApply(false); }
+  else if (cIdx < 0) { cIdx += n; cApply(false); }
 }
 function cAdvance(){
-  var sc = document.getElementById('cScroller');
-  if (!sc || cHold || document.hidden) return;
-  var step = cStep(); if (!step) return;
-  var n = IMG_SLIDES.length;
-  var idx = Math.round(sc.scrollLeft / step);
-  if (idx >= n) { sc.scrollLeft -= n * step; idx = 0; }
-  cAnimateTo((idx + 1) * step);
+  if (cHold || document.hidden) return;
+  cIdx++;
+  cApply(true);
+  if (cJumpT) clearTimeout(cJumpT);
+  cJumpT = setTimeout(cNormalize, 1700);
 }
 function cStart(){ cStop(); cTimer = setInterval(cAdvance, 4000); }
 function cStop(){ if (cTimer) { clearInterval(cTimer); cTimer = null; } }
@@ -1467,43 +1503,48 @@ function cHoldOff(){
   cResumeT = setTimeout(function(){ cHold = false; cStart(); }, 5000);
 }
 function cSlideHtml(s){
-  var t = s.key ? TRENDS.find(function(x){ return x.key === s.key; }) : null;
-  var title = t ? t.uni : s.title.replace('<br>', ' ');
-  return '<div class="c-slide" data-cidx="' + IMG_SLIDES.indexOf(s) + '"><img src="' + s.img + '" alt="" draggable="false">' +
-    '</div>';
+  return '<div class="c-slide" data-cidx="' + IMG_SLIDES.indexOf(s) + '"><img src="' + s.img + '" alt="" draggable="false"></div>';
 }
 function renderCHero(){
-  var sc = document.getElementById('cScroller');
-  if (!sc) return;
-  var all = IMG_SLIDES.concat(IMG_SLIDES.slice(0, 3));
-  sc.innerHTML = all.map(cSlideHtml).join('');
-  var normT = null;
-  sc.addEventListener('scroll', function(){
-    clearTimeout(normT);
-    normT = setTimeout(function(){
-      var step = cStep(); if (!step) return;
-      var n = IMG_SLIDES.length;
-      if (sc.scrollLeft >= n * step - 2) sc.scrollLeft -= n * step;
-    }, 150);
-  }, { passive: true });
-  var downX = 0, downL = 0, dragging = false;
-  sc.addEventListener('pointerdown', function(e){
-    if (cAnim) { cancelAnimationFrame(cAnim); cAnim = null; sc.classList.remove('animating'); }
+  var track = document.getElementById('cTrack');
+  if (!track) return;
+  var n = IMG_SLIDES.length;
+  var all = IMG_SLIDES.slice(n - 3).concat(IMG_SLIDES, IMG_SLIDES.slice(0, 3));
+  track.innerHTML = all.map(cSlideHtml).join('');
+  cIdx = 0;
+  cApply(false);
+  window.addEventListener('resize', function(){ cApply(false); });
+  var startX = 0, baseOff = 0, dragging = false;
+  track.addEventListener('pointerdown', function(e){
     cHoldOn();
-    if (e.pointerType === 'mouse') { dragging = true; cDragged = false; downX = e.clientX; downL = sc.scrollLeft; }
+    if (cJumpT) { clearTimeout(cJumpT); cJumpT = null; }
+    dragging = true; cDragged = false;
+    startX = e.clientX; baseOff = cOffset(cIdx);
+    track.classList.remove('animate');
   });
   window.addEventListener('pointermove', function(e){
     if (!dragging) return;
-    var dx = e.clientX - downX;
-    if (Math.abs(dx) > 6) { cDragged = true; sc.classList.add('dragging'); }
-    if (cDragged) sc.scrollLeft = downL - dx;
+    var dx = e.clientX - startX;
+    if (Math.abs(dx) > 6) cDragged = true;
+    if (cDragged) track.style.transform = 'translateX(' + (baseOff + dx) + 'px)';
   });
-  window.addEventListener('pointerup', function(){
-    if (dragging) { dragging = false; sc.classList.remove('dragging'); }
+  window.addEventListener('pointerup', function(e){
+    if (!dragging) return;
+    dragging = false;
+    if (cDragged) {
+      var g = cGeom();
+      if (g) {
+        var dx = e.clientX - startX;
+        var vIdx = Math.round((g.pad - (baseOff + dx)) / g.step) - g.clones;
+        cIdx = Math.max(-1, Math.min(IMG_SLIDES.length, vIdx));
+        cApply(true);
+        if (cJumpT) clearTimeout(cJumpT);
+        cJumpT = setTimeout(cNormalize, 1700);
+      }
+    }
     cHoldOff();
   });
-  sc.addEventListener('wheel', function(){ cHoldOn(); cHoldOff(); }, { passive: true });
-  sc.addEventListener('click', function(e){
+  track.addEventListener('click', function(e){
     if (cDragged) { e.preventDefault(); e.stopPropagation(); cDragged = false; return; }
     var sl = e.target.closest('.c-slide');
     if (!sl) return;
@@ -1573,6 +1614,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
     closeLoginC();
     document.getElementById('app').classList.add('state-library');
     window.scrollTo(0, 0);
+    if (typeof heroApply === 'function') heroApply(false);
   } else {
     cryptoKey = null;
     err.textContent = 'パスワードが違います。';
