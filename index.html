@@ -38,8 +38,27 @@
       #gate button:hover{background:var(--red-dark);}
       #gate button:disabled{opacity:.55;cursor:wait;}
       #gate .err{color:var(--red-dark);font-size:13px;font-weight:700;min-height:20px;margin-top:10px;}
-      #app{display:none;}
-      #loading{display:none;}
+      #loading{text-align:center;color:var(--gray);padding:40px 0;font-size:14.5px;}
+
+      /* ---------- login ---------- */
+      .login-btn{margin-left:14px;flex:0 0 auto;height:46px;padding:0 22px;background:var(--red);color:#fff;border:0;border-radius:6px;font-size:14.5px;font-weight:700;}
+      .login-btn:hover{background:var(--red-dark);}
+      .login-btn.logged{background:#fff;color:var(--ink);border:1px solid var(--ink);}
+      .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.42);z-index:400;display:none;align-items:flex-start;justify-content:center;padding:12vh 16px 24px;overflow:auto;}
+      .modal-overlay.show{display:flex;}
+      .modal-overlay .card{background:#fff;width:min(430px,94vw);border-top:5px solid var(--red);border-radius:0 0 10px 10px;box-shadow:0 4px 24px rgba(0,0,0,.2);padding:28px 32px 32px;position:relative;}
+      .modal-overlay .card h2{font-size:18px;font-weight:900;color:var(--ink);margin:0 0 8px;}
+      .modal-overlay .card p{font-size:13.5px;color:var(--body);margin:0 0 16px;line-height:1.85;}
+      .modal-overlay .card input{width:100%;height:48px;border:1px solid var(--line);border-radius:6px;background:var(--field);padding:0 14px;font-size:16px;color:var(--ink);}
+      .modal-overlay .card button[type="submit"]{width:100%;margin-top:12px;height:50px;background:var(--red);color:#fff;border:0;border-radius:6px;font-size:15px;font-weight:700;}
+      .modal-overlay .card button[type="submit"]:disabled{opacity:.55;cursor:wait;}
+      .modal-overlay .err{color:var(--red-dark);font-size:13px;font-weight:700;min-height:20px;margin-top:10px;}
+      .modal-close{position:absolute;top:8px;right:12px;border:0;background:none;font-size:24px;color:var(--gray);line-height:1;padding:4px 8px;}
+      .modal-overlay .wm-top{display:block;font-size:11px;font-weight:700;color:var(--ink);letter-spacing:.14em;}
+      .modal-overlay .wm-main{display:block;font-size:25px;font-weight:900;color:var(--red);letter-spacing:.02em;line-height:1.2;margin-bottom:12px;}
+      .modal-overlay .wm-main u{text-decoration:none;border-bottom:4px solid var(--red);padding-bottom:1px;}
+      #app.trend-on #vaultView{display:none;}
+      #app.vault-on #trendView{display:none;}
 
       /* ---------- header (akahon style) ---------- */
       .site-header{border-top:5px solid var(--red);border-bottom:1px solid var(--line-soft);background:#fff;position:sticky;top:0;z-index:50;}
@@ -155,6 +174,53 @@
 
       .empty-result{display:none;text-align:center;color:var(--gray);padding:34px 0 6px;font-size:14.5px;}
 
+      /* ---------- hero banner marquee ---------- */
+      .hero{margin:26px -20px 0;overflow:hidden;position:relative;
+        -webkit-mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent);
+        mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent);}
+      .hero-track{display:flex;gap:16px;width:max-content;animation:heroScroll 55s linear infinite;padding:6px 0 10px;}
+      .hero:hover .hero-track{animation-play-state:paused;}
+      @keyframes heroScroll{from{transform:translateX(0);}to{transform:translateX(-50%);}}
+      .banner{flex:0 0 auto;width:308px;height:138px;border-radius:12px;color:#fff;text-decoration:none;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:center;padding:16px 20px;box-shadow:0 3px 12px rgba(0,0,0,.16);}
+      .banner::before{content:"";position:absolute;right:-34px;top:-34px;width:150px;height:150px;border-radius:50%;background:rgba(255,255,255,.16);}
+      .banner::after{content:"";position:absolute;right:26px;bottom:-52px;width:110px;height:110px;border-radius:50%;background:rgba(255,255,255,.10);}
+      .banner .b-tag{align-self:flex-start;background:#fff;color:var(--ink);font-size:11px;font-weight:900;border-radius:3px;padding:1px 9px;letter-spacing:.08em;position:relative;z-index:1;}
+      .banner .b-uni{font-size:23px;font-weight:900;line-height:1.25;margin-top:8px;position:relative;z-index:1;}
+      .banner .b-fac{font-size:13px;font-weight:700;opacity:.95;position:relative;z-index:1;}
+      .banner .b-catch{font-size:12px;margin-top:5px;opacity:.92;position:relative;z-index:1;line-height:1.5;}
+
+      /* ---------- university cards ---------- */
+      .uni-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;}
+      .uni-card{display:block;background:#fff;border:1px solid var(--line);border-radius:10px;padding:18px 20px 15px;text-decoration:none;transition:border-color .15s,box-shadow .15s;position:relative;overflow:hidden;}
+      .uni-card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--red);}
+      .uni-card:hover{border-color:var(--red);box-shadow:0 4px 14px rgba(0,0,0,.08);}
+      .uni-card .c-name{font-size:19px;font-weight:900;color:var(--ink);line-height:1.3;}
+      .uni-card .c-fac{font-size:12.5px;color:var(--body);margin-top:5px;line-height:1.6;min-height:2.6em;}
+      .uni-card .c-meta{display:flex;align-items:center;gap:8px;margin-top:9px;}
+      .uni-card .c-years{font-size:12px;color:var(--gray);font-weight:700;}
+      .uni-card .chev-circle{margin-left:auto;}
+
+      /* ---------- news ---------- */
+      .news-list{list-style:none;margin:0;padding:0;border-top:1px solid var(--line-soft);}
+      .news-list li{display:flex;gap:16px;align-items:baseline;padding:13px 6px;border-bottom:1px solid var(--line-soft);font-size:14px;}
+      .news-date{flex:0 0 auto;font-weight:700;color:var(--gray);font-size:13px;letter-spacing:.03em;}
+      .news-tag{flex:0 0 auto;font-size:11px;font-weight:900;color:#fff;background:var(--red);border-radius:3px;padding:1px 9px;line-height:1.7;}
+      .news-tag.add{background:var(--orange);}
+      .news-title{color:var(--ink);font-weight:500;}
+
+      /* ---------- trend view ---------- */
+      #trendView{display:none;max-width:1080px;margin:0 auto;padding:0 20px 50px;}
+      #app.trend-on .site-header,#app.trend-on main,#app.trend-on .breadcrumb,#app.trend-on .site-footer{display:none;}
+      #app.trend-on #trendView{display:block;}
+      .trend-sec{border:1px solid var(--line);border-radius:10px;padding:24px 26px 18px;margin:22px 0;scroll-margin-top:20px;}
+      .trend-sec h3{margin:0;font-size:24px;font-weight:900;color:var(--ink);}
+      .trend-sec .t-fac{font-size:14px;font-weight:700;color:var(--red);margin-top:2px;}
+      .trend-sec .t-meta{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 6px;}
+      .trend-sec h4{font-size:15.5px;font-weight:900;color:var(--ink);margin:18px 0 6px;border-left:5px solid var(--red);padding-left:10px;}
+      .trend-sec p,.trend-sec li{font-size:14px;line-height:1.85;}
+      .trend-sec ul{margin:4px 0 8px;padding-left:1.3em;}
+      .trend-sec p{margin:4px 0 8px;}
+
       /* ---------- about / footer ---------- */
       .about{margin-top:80px;}
       .about .notes{font-size:14px;}
@@ -266,20 +332,6 @@
     </style>
   </head>
   <body>
-    <div id="gate">
-      <div class="card">
-        <span class="wm-top">大学入試 過去問・解答</span>
-        <span class="wm-main">過去問<u>ライブラリ</u></span>
-        <h1>パスワードを入力してください</h1>
-        <p>このサイトはパスワードで保護されています。パスワードは保存されないため、ページを開くたびに入力が必要です。入力後は、開いている間はそのままPDFを開けます。</p>
-        <form id="gateForm">
-          <input type="password" id="pw" autocomplete="current-password" placeholder="パスワード" />
-          <button type="submit" id="unlockBtn">開く</button>
-          <div class="err" id="gateErr"></div>
-        </form>
-      </div>
-    </div>
-
     <div id="app">
     <header class="site-header">
       <div class="header-inner">
@@ -296,23 +348,26 @@
         </form>
         <nav class="header-nav" aria-label="サイト内リンク">
           <div class="sub-links">
-            <a href="#about">収録について</a>
-            <a href="#about">出典・利用上の注意</a>
+            <a href="#news">お知らせ</a>
+            <a href="#index">収録大学一覧</a>
           </div>
           <div class="main-links">
             <a href="#index">収録大学一覧</a>
             <a href="#filter">過去問を絞り込む</a>
-            <a href="#about">未収録について</a>
+            <a href="#" id="trendLink">傾向と対策</a>
+            <a href="#news">NEWS</a>
           </div>
         </nav>
+        <button type="button" id="loginBtn" class="login-btn">ログイン</button>
         <button type="button" id="drawerBtn" class="hamburger" aria-label="メニューを開く"><span></span><span></span><span></span></button>
       </div>
     </header>
 
     <main id="top">
+      <div class="hero" id="hero" aria-label="大学別 傾向と対策バナー"></div>
       <h1 class="page-title">過去問・解答 一覧</h1>
       <p class="page-lead">
-        志望校8大学の入試問題と解答を、大学・方式・年度・科目ごとに整理したライブラリです。問題・解答はいずれもPDF形式で、ボタンから新しいタブで開いて<span class="red-link">そのまま印刷</span>できます。収録範囲や未収録の理由は各大学の欄と<a class="red-link" href="#about">収録について</a>をご確認ください。
+        志望校8大学の入試問題と解答を、大学・方式・年度・科目ごとに整理。解きたい1セットに、最短でたどり着けるライブラリです。
       </p>
 
       <section class="filter-panel" id="filter" aria-label="過去問を絞り込む">
@@ -346,22 +401,20 @@
 
       <section id="index" aria-label="収録大学一覧">
         <h2 class="h-bar section-head">収録大学</h2>
-        <div class="uni-index" id="uniIndex"></div>
+        <div class="uni-cards" id="uniIndex"></div>
       </section>
 
       <div id="loading">読み込み中…</div>
       <div id="uniSections"></div>
       <p class="empty-result" id="emptyResult">条件に合う過去問がありません。絞り込みをリセットしてください。</p>
 
-      <section class="about" id="about" aria-label="収録について">
-        <h2 class="h-bar section-head" style="margin-top:0;">収録について</h2>
-        <ul class="notes">
-          <li>収録している問題・解答は、大学公式サイトおよび教学社「赤本オンライン」で公開されていたPDFをもとに収集しました。現行ページから削除されていた年度分は、Wayback Machineの保存版から回収しています（該当箇所に明記）。</li>
-          <li>問題・解答のPDFは、ボタンから新しいタブで開いて、そのまま印刷できます。</li>
-          <li>解答は原則として公式に公開された正解・解答例です。専修大学の英語の問題は、大学公表時点で長文本文が掲載されていない著作権マスク版です。</li>
-          <li>各科目の「解説」は、公式解答をもとに作成し、順次追加しています。</li>
-          <li>本ライブラリはパスワードで保護されています。パスワードは保存されないため、開くたびに入力が必要です。</li>
-          <li>本ライブラリは個人の学習用に収集したものです。リンクの共有範囲にはご注意ください。</li>
+      <section id="news" aria-label="NEWS">
+        <h2 class="h-bar section-head">NEWS</h2>
+        <ul class="news-list">
+          <li><span class="news-date">2026.12.03</span><span class="news-tag add">追加</span><span class="news-title">駒澤大学 T方式 練習用（2/7・2/8実施分）8セットを追加しました</span></li>
+          <li><span class="news-date">2026.12.03</span><span class="news-tag add">追加</span><span class="news-title">駒澤大学 2025年度 日本史（T方式・S方式）を追加しました</span></li>
+          <li><span class="news-date">2026.12.02</span><span class="news-tag add">追加</span><span class="news-title">全大学の「解説」PDF（63セット）を追加しました</span></li>
+          <li><span class="news-date">2026.12.02</span><span class="news-tag">お知らせ</span><span class="news-title">過去問ライブラリを公開しました（8大学・117セット）</span></li>
         </ul>
       </section>
     </main>
@@ -372,19 +425,19 @@
       <div class="footer-inner">
         <div class="footer-brand">
           <span class="wm-main">過去問<u>ライブラリ</u></span>
-          <p>志望校8大学の過去問・解答を収録。問題と解答はPDFで開いて、そのまま印刷できます。</p>
+          <p>志望校8大学の過去問・解答ライブラリ。</p>
         </div>
         <div class="footer-links">
           <ul>
             <li><a href="#index">収録大学一覧</a></li>
             <li><a href="#filter">過去問を絞り込む</a></li>
-            <li><a href="#about">収録について</a></li>
+            <li><a href="#news">NEWS</a></li>
           </ul>
           <ul id="footerUnis1"></ul>
           <ul id="footerUnis2"></ul>
         </div>
       </div>
-      <div class="footer-bottom">過去問ライブラリ ― 個人学習用に収集した大学入試の過去問題・解答集です。出典：各大学公式サイト／赤本オンライン／Wayback Machine</div>
+      <div class="footer-bottom">過去問ライブラリ</div>
     </footer>
 
     <div id="vaultView">
@@ -402,6 +455,33 @@
         </form>
       </div>
       <div id="vaultList"></div>
+      <section class="drawer-sec" style="max-width:860px;margin:34px auto 0;">
+        <h3>容量</h3>
+        <div id="vaultCap"><p class="drawer-note">読み込み中…</p></div>
+      </section>
+    </div>
+
+    <div id="trendView">
+      <div class="vault-top">
+        <span class="vault-title">傾向と対策</span>
+        <span class="vault-actions"><button type="button" id="trendBack">ライブラリに戻る</button></span>
+      </div>
+      <div id="trendList"></div>
+    </div>
+
+    <div class="modal-overlay" id="loginModal">
+      <div class="card">
+        <button type="button" class="modal-close" id="loginClose" aria-label="閉じる">×</button>
+        <span class="wm-top">大学入試 過去問・解答</span>
+        <span class="wm-main">過去問<u>ライブラリ</u></span>
+        <h2>ログイン</h2>
+        <p>過去問・解答のPDFを開くにはログインが必要です。</p>
+        <form id="loginForm">
+          <input type="password" id="loginPw" autocomplete="current-password" placeholder="パスワード" />
+          <button type="submit" id="loginSubmit">ログイン</button>
+          <div class="err" id="loginErr"></div>
+        </form>
+      </div>
     </div>
 
     <div class="drawer-overlay" id="drawerOverlay"></div>
@@ -411,10 +491,6 @@
         <h3>ファイル1</h3>
         <p class="drawer-note">独自の問題や勉強資料の置き場です。専用の画面に切り替わって大きく表示されます。</p>
         <button type="button" id="vaultOpen" class="drawer-open-btn">ファイル1を開く</button>
-      </section>
-      <section class="drawer-sec">
-        <h3>容量</h3>
-        <div id="capArea"><p class="drawer-note">読み込み中…</p></div>
       </section>
     </aside>
     </div>
@@ -466,6 +542,7 @@ function subjectKey(name){
   return "日本史";
 }
 function pdfButton(kind, path){
+  if (path === true) return '<button type="button" class="pdf-btn" data-need-login="1">' + kind + " " + EXT + "</button>";
   return '<button type="button" class="pdf-btn" data-path="' + path + '">' + kind + " " + EXT + "</button>";
 }
 function pdfDisabled(kind){
@@ -499,9 +576,11 @@ function render(catalog) {
       desc = u.name + 'の過去問・解答 ' + yr + ' ／ ' + total + 'セット';
       badge = '<span class="u-badge">収録中</span>';
     }
+    var facs = u.groups.map(function(g){ return g.name; }).join('／');
     var row = document.createElement('a');
-    row.className = 'uni-row'; row.href = '#' + id; row.dataset.uni = id;
-    row.innerHTML = '<span class="u-name">' + esc(u.name) + '</span><span class="u-desc">' + esc(desc) + '</span>' + badge + '<span class="chev-circle" aria-hidden="true">›</span>';
+    row.className = 'uni-card'; row.href = '#' + id; row.dataset.uni = id;
+    row.innerHTML = '<span class="c-name">' + esc(u.name) + '</span><div class="c-fac">' + esc(facs) + '</div>' +
+      '<div class="c-meta">' + badge + '<span class="c-years">' + esc(uncollected ? '' : (years.length ? years[years.length - 1] + '〜' + years[0] + '年度 ／ ' + total + 'セット' : '')) + '</span><span class="chev-circle" aria-hidden="true">›</span></div>';
     indexEl.appendChild(row);
 
     // ---- section ----
@@ -523,8 +602,8 @@ function render(catalog) {
           var sets = (g.sets || []).filter(function(s){ return String(s.year) === String(y); });
           if (!sets.length) return;
           html += '<div class="method-card" data-method="' + esc(g.name) + '">';
-          html += '<button type="button" class="method-head" aria-expanded="true"><span>' + esc(g.name) + '</span><span class="pm" aria-hidden="true">−</span></button>';
-          html += '<div class="method-body">';
+          html += '<button type="button" class="method-head" aria-expanded="false"><span>' + esc(g.name) + '</span><span class="pm" aria-hidden="true">＋</span></button>';
+          html += '<div class="method-body" style="display:none">';
           sets.forEach(function(s){
             var badges = '';
             if (s.status === 'question-only') badges += '<span class="badge badge-redline">問題のみ</span>';
@@ -535,14 +614,17 @@ function render(catalog) {
             html += '<div class="pdf-buttons">' + (s.q ? pdfButton('問題', s.q) : pdfDisabled('問題')) + (s.a ? pdfButton('解答', s.a) : pdfDisabled('解答')) + '</div>';
             if (s.note) html += '<div class="subject-meta">' + (s.status === 'missing' ? '<span class="warn">' + esc(s.note) + '</span>' : esc(s.note)) + '</div>';
             if (s.status !== 'missing') {
-              if (s.ex) html += '<div class="pdf-buttons"><button type="button" class="pdf-btn wide" data-path="' + s.ex + '">解説 ' + EXT + '</button></div>';
+              if (s.ex === true) html += '<div class="pdf-buttons"><button type="button" class="pdf-btn wide" data-need-login="1">解説 ' + EXT + '</button></div>';
+              else if (s.ex) html += '<div class="pdf-buttons"><button type="button" class="pdf-btn wide" data-path="' + s.ex + '">解説 ' + EXT + '</button></div>';
               else html += '<div class="kaisetsu"><b>解説</b><span class="prep">準備中</span></div>';
             }
             html += '</div>';
           });
           (g.extras || []).forEach(function(ex){
             html += '<div class="extras-block"><div class="subject-name">' + esc(ex.label) + '</div>';
-            html += '<div class="pdf-buttons"><button type="button" class="pdf-btn wide" data-path="' + ex.file + '">開く ' + EXT + '</button></div></div>';
+            if (ex.file === true) html += '<div class="pdf-buttons"><button type="button" class="pdf-btn wide" data-need-login="1">開く ' + EXT + '</button></div>';
+            else html += '<div class="pdf-buttons"><button type="button" class="pdf-btn wide" data-path="' + ex.file + '">開く ' + EXT + '</button></div>';
+            html += '</div>';
           });
           html += '</div></div>';
         });
@@ -581,6 +663,8 @@ function render(catalog) {
 
 // ---- method accordion + PDF open (event delegation) ----
 document.getElementById('uniSections').addEventListener('click', function(e){
+  var need = e.target.closest('[data-need-login]');
+  if (need) { openLogin(); return; }
   var head = e.target.closest('.method-head');
   if (head) {
     var body = head.nextElementSibling;
@@ -638,6 +722,10 @@ function applyFilter(){
           var any = false;
           mc.querySelectorAll('.subject-block').forEach(function(sb){ if (!sb.classList.contains('hidden-by-filter')) any = true; });
           mc.classList.toggle('hidden-by-filter', !any);
+          if (any && (q || hasSubj || hasYear)) {
+            var head = mc.querySelector('.method-head'), body = mc.querySelector('.method-body');
+            if (head && body) { head.setAttribute('aria-expanded', 'true'); head.querySelector('.pm').textContent = '−'; body.style.display = ''; }
+          }
         });
         yb.classList.toggle('hidden-by-filter', !anySubj);
         if (anySubj) uniVisible = true;
@@ -677,7 +765,7 @@ var vaultKey = null;
 var vaultTypes = {};
 var drawerEl = document.getElementById('drawer');
 var overlayEl = document.getElementById('drawerOverlay');
-function openDrawer(){ drawerEl.classList.add('open'); overlayEl.classList.add('show'); renderCapacity(); }
+function openDrawer(){ drawerEl.classList.add('open'); overlayEl.classList.add('show'); }
 function closeDrawer(){ drawerEl.classList.remove('open'); overlayEl.classList.remove('show'); }
 document.getElementById('drawerBtn').addEventListener('click', openDrawer);
 document.getElementById('drawerClose').addEventListener('click', closeDrawer);
@@ -690,7 +778,8 @@ function fmtBytes(b){
   return (mb / 1024).toFixed(2) + ' GB';
 }
 function renderCapacity(){
-  var area = document.getElementById('capArea');
+  var area = document.getElementById('vaultCap');
+  if (!area) return;
   if (!siteStats) { area.innerHTML = '<p class="drawer-note">容量データがありません。</p>'; return; }
   var limit = siteStats.limitBytes || 1073741824;
   var main = siteStats.mainBytes || 0, vault = siteStats.vaultBytes || 0;
@@ -755,6 +844,7 @@ document.getElementById('vaultForm').addEventListener('submit', async (ev) => {
     document.getElementById('vaultGate').style.display = 'none';
     document.getElementById('vaultLogout').style.display = '';
     renderVaultList(vault.files || []);
+    if (!cryptoKey) { cryptoKey = vaultKey; loadFullCatalog(); }
   } catch (e) {
     err.textContent = 'パスワードが違います。';
     btn.disabled = false; btn.textContent = '開く';
@@ -762,7 +852,9 @@ document.getElementById('vaultForm').addEventListener('submit', async (ev) => {
 });
 document.getElementById('vaultOpen').addEventListener('click', function(){
   closeDrawer();
+  document.getElementById('app').classList.remove('trend-on');
   document.getElementById('app').classList.add('vault-on');
+  renderCapacity();
   window.scrollTo(0, 0);
 });
 document.getElementById('vaultBack').addEventListener('click', function(){
@@ -778,30 +870,176 @@ document.getElementById('vaultLogout').addEventListener('click', function(){
   btn.disabled = false; btn.textContent = '開く';
 });
 
-// ---- password gate ----
-async function tryUnlock(password) {
-  cryptoKey = await deriveKey(password);
-  const plain = await fetchDecrypted('catalog.enc');
-  const catalog = JSON.parse(new TextDecoder().decode(plain));
-  document.getElementById('gate').style.display = 'none';
-  document.getElementById('app').style.display = 'block';
-  document.getElementById('loading').style.display = 'none';
-  render(catalog);
-  // パスワードは保存しない（共有PCでの利用を想定し、開くたびに入力必須）
+// ---- 傾向と対策データ ----
+var TRENDS = [
+  { key:'hosei-law', uni:'法政大学', fac:'法学部 A方式II日程', date:'2月16日', grad:'linear-gradient(120deg,#f39800,#e60012)',
+    catch:'他学部と同一問題の冊子で勝負するII日程',
+    meta:'英語・国語・日本史の3科目。国際文化学部・キャリアデザイン学部のA方式と同一問題（冊子216）です。',
+    subs:[['英語','長文読解が中心で、文法・語彙の独立問題も並びます。読み切る速さと正確さの両立が要ります。'],
+          ['国語','現代文を軸に古文も出題。選択肢を本文と照らして吟味するタイプです。'],
+          ['日本史','全時代から満遍なく出題し、史料・図版も使います。正誤判定の精度が差になります。']],
+    tips:['2026年度は倍率・合格最低点が跳ね上がりました。3科目とも「落とさない」完成度が要ります。'] },
+  { key:'hosei-keizai', uni:'法政大学', fac:'経済学部 A方式II日程', date:'2月12日', grad:'linear-gradient(120deg,#e8a020,#9c4a00)',
+    catch:'社会学部・スポーツ健康学部と同一問題（冊子212）',
+    meta:'英語・国語・日本史の3科目。法学部とは別問題です。',
+    subs:[['英語','長文と文法・語彙のバランス型。標準的な難度で、基礎の抜けが響きます。'],
+          ['国語','現代文中心。確実に得点したい科目です。'],
+          ['日本史','大問3題で配点が大きい科目。近現代の比重が高めで、出来事の因果まで問われます。']],
+    tips:['合格最低点は64〜69%で安定しています。得意科目で稼ぎ、苦手科目で崩れない配分が効きます。'] },
+  { key:'meiji-seikei', uni:'明治大学', fac:'政治経済学部 学部別入試', date:'2月11日', grad:'linear-gradient(120deg,#5d2e8c,#2b1055)',
+    catch:'英語の処理量がそのまま得点差になる',
+    meta:'英語・国語・日本史の3科目。政策学科を含む政治経済学部の学部別入試です。',
+    subs:[['英語','長文の分量が多く、時間内に処理し切る力が問われます。解く順番と捨て問の判断が鍵です。'],
+          ['国語','現代文・古文のバランス型。本文の構造を追う読み方が効きます。'],
+          ['日本史','正誤問題と史料問題が中心。用語の正確な理解が要ります。']],
+    tips:['英語は時間配分の設計が先。過去問で「どの大問から解くか」を固めてから本番に臨む形が合います。'] },
+  { key:'meiji-johocomm', uni:'明治大学', fac:'情報コミュニケーション学部 学部別入試', date:'学部別日程', grad:'linear-gradient(120deg,#d6336c,#7b2d8b)',
+    catch:'長文で落としても、文法・語彙系で拾える構成',
+    meta:'英語・国語・日本史の3科目。近年人気が上昇している学部です。',
+    subs:[['英語','長文読解に加えて文法・語彙・会話系の大問も得点源になります。'],
+          ['国語','現代文は論理展開を追うタイプ。古文は基礎力で差がつきます。'],
+          ['日本史','標準的な出題。取りこぼしを減らす科目です。']],
+    tips:['合格最低点は3年連続で上昇し、2027年度は定員も減ります。実質的に難化している前提で仕上げてください。'] },
+  { key:'kokugakuin', uni:'國學院大學', fac:'法学部 A日程（3教科型）', date:'2月2日', grad:'linear-gradient(120deg,#8e2323,#4a0e0e)',
+    catch:'国語は大問選択で古文・漢文を外せる',
+    meta:'英語・国語・日本史の3科目。国語の配点設計に大きな特徴があります。',
+    subs:[['国語','大問1（70点）が必答、大問2〜4から1題選択（30点）。選択次第で古文・漢文を回避できます。'],
+          ['英語','マーク式。長文読解と文法・語彙の標準構成です。'],
+          ['日本史','記述式を含みます。年代・用語を「書ける形」で覚える必要があります。']],
+    tips:['国語で自分が解く大問を先に決めてから演習すること。選択判断が最初の分岐です。'] },
+  { key:'meigaku', uni:'明治学院大学', fac:'法学部 全学部日程', date:'2月1日', grad:'linear-gradient(120deg,#00529b,#002f5f)',
+    catch:'全学部共通問題。判定の軸は国語と日本史',
+    meta:'全学部共通問題です。英語外部検定を利用する資格型も、この問題で判定されます。',
+    subs:[['国語','現代文の比重が高い出題。読みの型が安定すれば得点源になります。'],
+          ['英語','マーク式の標準構成。基礎〜標準レベルの取りこぼしが響きます。'],
+          ['日本史','幅広い時代から出題。基本事項の抜けをなくすことが先です。']],
+    tips:['資格型の判定は国語＋日本史が軸。2科目の完成度を優先して上げるのが近道です。'] },
+  { key:'senshu', uni:'専修大学', fac:'法学部 学部個別入学試験（A・AS）', date:'2月10日', grad:'linear-gradient(120deg,#009944,#005c2e)',
+    catch:'基礎の精度がそのまま得点に直結する',
+    meta:'英語・国語・日本史の3科目。学部個別の日程です。',
+    subs:[['英語','長文読解＋文法・語彙。標準的な難易度で、基礎の精度が問われます。'],
+          ['国語','現代文・古文のバランス型です。'],
+          ['日本史','図版・史料を使った問題も出ます。視覚資料と用語を結びつけて覚えるのが有効です。']],
+    tips:['前期は英検CSE1980以上で英語80/100に換算できます。換算を使うなら、残り2科目に時間を寄せられます。'] },
+  { key:'komazawa', uni:'駒澤大学', fac:'法学部 T方式（学部別）', date:'2月5日', grad:'linear-gradient(120deg,#a6192e,#5c0a18)',
+    catch:'3科目300点を偏差値換算で判定',
+    meta:'英語・国語・日本史の3科目。日程（フレックスA／B）ごとに問題が異なります。',
+    subs:[['英語','60分・全問マーク式。読解・会話・語彙・文法・発音まで幅広く、処理速度が要ります。'],
+          ['国語','古文あり・漢文なし。現代文と古文の2本柱です。'],
+          ['日本史','60分。全時代から出題し、正誤判定の精度が問われます。']],
+    tips:['偏差値換算のため、難しい科目ほど相対評価で有利に働くことがあります。科目別ではなく総得点で設計してください。'] },
+  { key:'kanagawa', uni:'神奈川大学', fac:'法学部 一般前期（3科目型）', date:'2月6日・7日・8日', grad:'linear-gradient(120deg,#00a0e9,#004e7a)',
+    catch:'試験日を選べる一般前期。英検換算も使える',
+    meta:'英語・国語・日本史の3科目。共通テスト利用との併願もしやすい方式です。',
+    subs:[['英語','英検換算（CSE1980→80点）を使えば、当日の英語を受けずに済む制度があります。'],
+          ['国語','標準的な出題。基礎の完成度がそのまま出ます。'],
+          ['日本史','標準的な出題。基本事項の抜けをなくすことが先です。']],
+    tips:['2026年度は合格最低点が67.3%まで上昇しました。「安全校」と決めつけず、8割を狙う仕上げを。'] },
+  { key:'teikyo', uni:'帝京大学', fac:'法学部 一般選抜I期', date:'1月30日・31日・2月1日', grad:'linear-gradient(120deg,#00418e,#001d42)',
+    catch:'1月末から受けられる早い日程が特徴',
+    meta:'英語・国語・日本史から選択する方式。英検換算（CSE1980→英語80点）があります。',
+    subs:[['英語','基礎〜標準レベルの出題。教科書レベルの抜けが失点に直結します。'],
+          ['国語','基礎〜標準レベル。現代文の読みの型を安定させることが先です。'],
+          ['日本史','基礎〜標準レベル。全時代の基本事項を満遍なく固めます。']],
+    tips:['日程が早い分、1月末までに仕上げる計画が要ります。共通テスト利用と調査書は共通で出せます。'] }
+];
+function bannerHtml(t){
+  return '<a class="banner" href="#" data-trend="' + t.key + '" style="background:' + t.grad + '">' +
+    '<span class="b-tag">傾向と対策</span>' +
+    '<span class="b-uni">' + esc(t.uni) + '</span>' +
+    '<span class="b-fac">' + esc(t.fac) + '｜試験日 ' + esc(t.date) + '</span>' +
+    '<span class="b-catch">' + esc(t.catch) + '</span></a>';
 }
-document.getElementById('gateForm').addEventListener('submit', async (ev) => {
-  ev.preventDefault();
-  const btn = document.getElementById('unlockBtn');
-  const err = document.getElementById('gateErr');
-  btn.disabled = true; btn.textContent = '確認中…'; err.textContent = '';
+function renderHero(){
+  var el = document.getElementById('hero');
+  var once = TRENDS.map(bannerHtml).join('');
+  el.innerHTML = '<div class="hero-track">' + once + once + '</div>';
+}
+function renderTrend(){
+  var el = document.getElementById('trendList');
+  el.innerHTML = TRENDS.map(function(t){
+    var h = '<section class="trend-sec" id="trend-' + t.key + '"><h3>' + esc(t.uni) + '</h3>' +
+      '<div class="t-fac">' + esc(t.fac) + '</div>' +
+      '<div class="t-meta"><span class="tag tag-dark">試験日 ' + esc(t.date) + '</span><span class="tag tag-faculty">' + esc(t.catch) + '</span></div>' +
+      '<p>' + esc(t.meta) + '</p><h4>科目別の傾向</h4>';
+    t.subs.forEach(function(s){ h += '<p><b>' + esc(s[0]) + '</b> ― ' + esc(s[1]) + '</p>'; });
+    h += '<h4>対策の軸</h4><ul>' + t.tips.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></section>';
+    return h;
+  }).join('');
+}
+function openTrend(key){
+  var app = document.getElementById('app');
+  app.classList.remove('vault-on');
+  app.classList.add('trend-on');
+  window.scrollTo(0, 0);
+  if (key) {
+    var target = document.getElementById('trend-' + key);
+    if (target) setTimeout(function(){ target.scrollIntoView(); }, 60);
+  }
+}
+document.getElementById('hero').addEventListener('click', function(e){
+  var b = e.target.closest('[data-trend]');
+  if (b) { e.preventDefault(); openTrend(b.dataset.trend); }
+});
+document.getElementById('trendLink').addEventListener('click', function(e){ e.preventDefault(); openTrend(null); });
+document.getElementById('trendBack').addEventListener('click', function(){
+  document.getElementById('app').classList.remove('trend-on');
+});
+
+// ---- ログイン（PDFを開くにはログインが必要。ホーム自体は公開） ----
+var loginModal = document.getElementById('loginModal');
+function openLogin(){ loginModal.classList.add('show'); setTimeout(function(){ document.getElementById('loginPw').focus(); }, 50); }
+function closeLogin(){ loginModal.classList.remove('show'); }
+document.getElementById('loginClose').addEventListener('click', closeLogin);
+loginModal.addEventListener('click', function(e){ if (e.target === loginModal) closeLogin(); });
+function setLoggedIn(){
+  var btn = document.getElementById('loginBtn');
+  btn.textContent = 'ログイン中（ログアウト）';
+  btn.classList.add('logged');
+}
+async function loadFullCatalog(){
   try {
-    await tryUnlock(document.getElementById('pw').value);
-  } catch (e) {
+    const plain = await fetchDecrypted('catalog.enc');
+    const catalog = JSON.parse(new TextDecoder().decode(plain));
+    render(catalog);
+    renderCapacity();
+    setLoggedIn();
+    return true;
+  } catch (e) { return false; }
+}
+document.getElementById('loginBtn').addEventListener('click', function(){
+  if (cryptoKey) { location.reload(); return; }
+  openLogin();
+});
+document.getElementById('loginForm').addEventListener('submit', async (ev) => {
+  ev.preventDefault();
+  const btn = document.getElementById('loginSubmit');
+  const err = document.getElementById('loginErr');
+  btn.disabled = true; btn.textContent = '確認中…'; err.textContent = '';
+  cryptoKey = await deriveKey(document.getElementById('loginPw').value);
+  const ok = await loadFullCatalog();
+  if (ok) { closeLogin(); }
+  else {
+    cryptoKey = null;
     err.textContent = 'パスワードが違います。';
-    btn.disabled = false; btn.textContent = '開く';
+    btn.disabled = false; btn.textContent = 'ログイン';
   }
 });
-// 自動解錠はしない。ページを開くたびに必ずパスワード入力を求める。
+
+// ---- 起動：公開カタログでホームを表示（PDFはログイン後に開ける） ----
+(async function(){
+  try {
+    const res = await fetch('catalog-public.json');
+    if (!res.ok) throw new Error('public catalog failed');
+    const pub = await res.json();
+    document.getElementById('loading').style.display = 'none';
+    render(pub);
+  } catch (e) {
+    document.getElementById('loading').textContent = '読み込みに失敗しました。ページを再読み込みしてください。';
+  }
+  renderHero();
+  renderTrend();
+})();
 </script>
 </body>
 </html>
