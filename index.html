@@ -33,7 +33,7 @@
       #gate .wm-main u{text-decoration:none;border-bottom:4px solid var(--red);padding-bottom:1px;}
       #gate h1{font-size:19px;font-weight:900;color:var(--ink);margin:18px 0 8px;}
       #gate p{font-size:13.5px;color:var(--body);margin:0 0 18px;line-height:1.85;}
-      #gate input{width:100%;height:48px;border:1px solid var(--line);border-radius:6px;background:var(--field);padding:0 14px;font-size:16px;color:var(--ink);}
+      #gate input{width:100%;height:48px;border:1px solid var(--line);border-radius:6px;background:var(--field);padding:0 14px;font-size:16px;color:var(--ink);} .pw-mask{-webkit-text-security:disc;text-security:disc;} .gw-body input,.vault-gate input{margin-bottom:10px;}
       #gate button{width:100%;margin-top:14px;height:50px;background:var(--red);color:#fff;border:0;border-radius:6px;font-size:15.5px;font-weight:700;}
       #gate button:hover{background:var(--red-dark);}
       #gate button:disabled{opacity:.55;cursor:wait;}
@@ -348,7 +348,7 @@
       .drawer-sec{border-top:1px solid var(--line-soft);padding:18px 0 6px;margin-top:14px;}
       .drawer-sec h3{margin:0 0 8px;font-size:15.5px;font-weight:900;color:var(--ink);border-left:5px solid var(--red);padding-left:10px;}
       .drawer-note{font-size:12.5px;color:var(--gray);margin:6px 0 10px;line-height:1.7;}
-      .drawer input[type="password"]{width:100%;height:44px;border:1px solid var(--line);border-radius:6px;background:var(--field);padding:0 12px;font-size:15px;color:var(--ink);}
+      .drawer input[type="password"], .gw-body input, .vault-gate input{width:100%;height:44px;border:1px solid var(--line);border-radius:6px;background:var(--field);padding:0 12px;font-size:15px;color:var(--ink);}
       .drawer form button{width:100%;margin-top:10px;height:46px;background:var(--red);color:#fff;border:0;border-radius:6px;font-size:14.5px;font-weight:700;}
       .drawer form button:disabled{opacity:.55;cursor:wait;}
       .drawer .err{color:var(--red-dark);font-size:12.5px;font-weight:700;min-height:18px;margin-top:8px;}
@@ -547,8 +547,9 @@
           <div class="gw-band"><span>ログインして過去問を見る</span><span aria-hidden="true">›</span></div>
           <div class="gw-body">
             <div class="gw-logo2">過去問<span>ライブラリ</span></div>
-            <form id="loginForm">
-              <input type="password" id="loginPw" autocomplete="current-password" placeholder="パスワード" />
+            <form id="loginForm" autocomplete="off">
+              <input type="text" id="loginId" name="field_a7" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="numeric" data-lpignore="true" data-1p-ignore data-bwignore="true" readonly onfocus="this.removeAttribute('readonly')" placeholder="ログインID" />
+              <input type="text" class="pw-mask" id="loginPw" name="field_b9" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore data-bwignore="true" readonly onfocus="this.removeAttribute('readonly')" placeholder="パスワード" />
               <button type="submit" id="loginSubmit">ログイン</button>
               <div class="err" id="loginErr"></div>
             </form>
@@ -661,10 +662,11 @@
         <span class="vault-actions"><button type="button" id="vaultBack">ライブラリに戻る</button><button type="button" id="vaultLogout" style="display:none;">ログアウト</button></span>
       </div>
       <div class="vault-gate" id="vaultGate">
-        <h2>パスワードを入力してください</h2>
-        <p>ファイル1はパスワードで保護されています（サイト本体と同じパスワード）。</p>
-        <form id="vaultForm">
-          <input type="password" id="vaultPw" autocomplete="current-password" placeholder="パスワード" />
+        <h2>ログインIDとパスワードを入力してください</h2>
+        <p>ファイル1はログインIDとパスワードで保護されています（サイト本体と同じ組み合わせ）。</p>
+        <form id="vaultForm" autocomplete="off">
+          <input type="text" id="vaultId" name="field_c3" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="numeric" data-lpignore="true" data-1p-ignore data-bwignore="true" readonly onfocus="this.removeAttribute('readonly')" placeholder="ログインID" />
+          <input type="text" class="pw-mask" id="vaultPw" name="field_d5" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore data-bwignore="true" readonly onfocus="this.removeAttribute('readonly')" placeholder="パスワード" />
           <button type="submit" id="vaultBtn">開く</button>
           <div class="err" id="vaultErr"></div>
         </form>
@@ -701,8 +703,8 @@ const ITERATIONS = 600000;
 let cryptoKey = null;
 const blobCache = new Map();
 
-async function deriveKey(password) {
-  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveKey']);
+async function deriveKey(id, password) {
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(id.trim() + ':' + password), 'PBKDF2', false, ['deriveKey']);
   return crypto.subtle.deriveKey(
     { name: 'PBKDF2', salt: SALT, iterations: ITERATIONS, hash: 'SHA-256' },
     base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
@@ -1041,7 +1043,8 @@ document.getElementById('vaultForm').addEventListener('submit', async (ev) => {
   const err = document.getElementById('vaultErr');
   btn.disabled = true; btn.textContent = '確認中…'; err.textContent = '';
   try {
-    vaultKey = await deriveKey(document.getElementById('vaultPw').value);
+    vaultKey = await deriveKey(document.getElementById('vaultId').value, document.getElementById('vaultPw').value);
+    document.getElementById('vaultPw').value = '';
     const plain = await fetchDecryptedWith(vaultKey, 'vault1.enc');
     const vault = JSON.parse(new TextDecoder().decode(plain));
     document.getElementById('vaultGate').style.display = 'none';
@@ -1049,7 +1052,7 @@ document.getElementById('vaultForm').addEventListener('submit', async (ev) => {
     renderVaultList(vault.files || []);
     if (!cryptoKey) { cryptoKey = vaultKey; loadFullCatalog(); }
   } catch (e) {
-    err.textContent = 'パスワードが違います。';
+    err.textContent = 'ログインIDまたはパスワードが違います。';
     btn.disabled = false; btn.textContent = '開く';
   }
 });
@@ -1306,7 +1309,7 @@ document.getElementById('trendBack').addEventListener('click', function(){
 function openLogin(){
   var sec = document.getElementById('loginSection');
   if (sec) sec.scrollIntoView({ behavior: 'smooth' });
-  setTimeout(function(){ document.getElementById('loginPw').focus(); }, 350);
+  setTimeout(function(){ document.getElementById('loginId').focus(); }, 350);
 }
 async function loadFullCatalog(){
   try {
@@ -1324,7 +1327,8 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   const btn = document.getElementById('loginSubmit');
   const err = document.getElementById('loginErr');
   btn.disabled = true; btn.textContent = '確認中…'; err.textContent = '';
-  cryptoKey = await deriveKey(document.getElementById('loginPw').value);
+  cryptoKey = await deriveKey(document.getElementById('loginId').value, document.getElementById('loginPw').value);
+  document.getElementById('loginPw').value = '';
   const ok = await loadFullCatalog();
   if (ok) {
     document.getElementById('app').classList.add('state-library');
@@ -1332,7 +1336,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
     heroApply(false); startSlider();
   } else {
     cryptoKey = null;
-    err.textContent = 'パスワードが違います。';
+    err.textContent = 'ログインIDまたはパスワードが違います。';
     btn.disabled = false; btn.textContent = 'ログイン';
   }
 });
