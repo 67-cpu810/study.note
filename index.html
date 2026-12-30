@@ -715,7 +715,7 @@ async function decryptBlob(buf) {
   return crypto.subtle.decrypt({ name: 'AES-GCM', iv }, cryptoKey, data);
 }
 async function fetchDecrypted(path) {
-  const res = await fetch(path);
+  const res = await fetch(path, { cache: 'no-store' });
   if (!res.ok) throw new Error('fetch failed: ' + path);
   return decryptBlob(await res.arrayBuffer());
 }
@@ -1004,7 +1004,7 @@ async function decryptBlobWith(key, buf) {
   return crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, data);
 }
 async function fetchDecryptedWith(key, path) {
-  const res = await fetch(path);
+  const res = await fetch(path, { cache: 'no-store' });
   if (!res.ok) throw new Error('fetch failed: ' + path);
   return decryptBlobWith(key, await res.arrayBuffer());
 }
@@ -1344,7 +1344,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
 // ---- 起動：公開カタログでランディング（掲載大学・NEWS・ログイン）を表示 ----
 (async function(){
   try {
-    const res = await fetch('catalog-public.json');
+    const res = await fetch('catalog-public.json', { cache: 'no-store' });
     if (!res.ok) throw new Error('public catalog failed');
     const pub = await res.json();
     document.getElementById('loading').style.display = 'none';
